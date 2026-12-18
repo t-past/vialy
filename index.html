@@ -113,7 +113,10 @@ button.del{background:transparent;color:var(--red);padding:8px 10px}
 .warn{color:var(--red);font-weight:600}
 .syrBox{position:relative;background:#f3f3f2;border-radius:10px;overflow:hidden}.syrBox img{display:block;width:100%;height:auto}.syrBox svg{position:absolute;inset:0;width:100%;height:100%}
 .list{display:grid;gap:0;border-top:1.5px solid var(--line)}
-.item{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 12px;padding:12px 0;border-bottom:1px solid var(--line);align-items:center}
+.item{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px 12px;padding:12px 0;border-bottom:1px solid var(--line)}
+.item>*{min-width:0}
+.item>div:first-child{flex:1 1 min(100%,240px)}
+.item>.btns,.item>button{flex:0 0 auto}
 .item b{font-size:17px}
 .due{color:var(--red);font-weight:800}
 .agenda{display:grid;gap:14px}
@@ -214,7 +217,7 @@ legend{font-weight:800;padding:0 6px}
  <div class="bar">
   <button type="button" id="voltar" hidden aria-label="Voltar para a tela anterior">‹ Voltar</button>
   <nav class="tabs" id="tabs" aria-label="Seções">
-   <button type="button" data-tab="inicio">Início</button><button type="button" data-tab="registrar">Registrar</button><button type="button" data-tab="agenda">Agenda</button><button type="button" data-tab="historico">Histórico</button><button type="button" data-tab="peso">Peso</button><button type="button" data-tab="remedios">Medicamentos</button><button type="button" data-tab="avisos">Avisos</button>
+   <button type="button" data-tab="inicio">Início</button><button type="button" data-tab="registrar">Registrar</button><button type="button" data-tab="agenda">Agenda</button><button type="button" data-tab="exames">Exames</button><button type="button" data-tab="notif">Notificações</button><button type="button" data-tab="historico">Histórico</button><button type="button" data-tab="peso">Peso</button><button type="button" data-tab="remedios">Medicamentos</button><button type="button" data-tab="avisos">Avisos</button>
   </nav>
  </div>
 </div>
@@ -317,6 +320,39 @@ legend{font-weight:800;padding:0 6px}
 <section class="band pg" id="agenda" style="background:var(--field)">
  <div class="wrap">
   <h2>Agenda</h2>
+  <p class="mute small">Próximas aplicações de cada medicamento. Os lembretes ficam na aba <b>Notificações</b>.</p>
+  <div class="agenda" id="agList"></div>
+ </div>
+</section>
+
+<section class="band pg" id="exames">
+ <div class="wrap">
+  <h2>Exames</h2>
+  <p class="mute" style="max-width:70ch">Quais exames repetir e de quanto em quanto tempo é decisão do seu médico. O Vialy só lembra a data que você informar.</p>
+  <div class="grid2">
+   <div>
+    <h3>Seus exames</h3>
+    <div class="list" id="exList"></div>
+   </div>
+   <form id="exForm" autocomplete="off" class="box" style="align-self:start">
+    <h3 style="margin:0">Adicionar exame</h3>
+    <div class="row">
+     <label>Exame<input id="exNome" type="text" maxlength="60" placeholder="ex.: hemograma" required></label>
+     <label>Repetir a cada (meses)<input id="exMeses" type="number" inputmode="numeric" min="1" max="60" step="1" required></label>
+    </div>
+    <div class="row">
+     <label>Último feito em<input id="exUlt" type="date"></label>
+    </div>
+    <button class="pri" type="submit" style="justify-self:start">Adicionar exame</button>
+   </form>
+  </div>
+ </div>
+</section>
+
+<section class="band pg" id="notif" style="background:var(--field)">
+ <div class="wrap">
+  <h2>Notificações</h2>
+  <p class="mute" style="max-width:70ch">Como o Vialy avisa a hora da aplicação.</p>
   <div class="lemb">
    <div>
     <h3>Lembrete no celular</h3>
@@ -331,20 +367,6 @@ legend{font-weight:800;padding:0 6px}
    </div>
   </div>
   <p class="mute small">Com o app aberto, a faixa coral no topo também avisa 15 minutos antes.</p>
-  <div class="agenda" id="agList"></div>
-  <div class="lemb" style="margin-top:24px"><div>
-   <h3>Exames periódicos</h3>
-   <p class="small mute" style="margin:0">Quais exames repetir e de quanto em quanto tempo é decisão do seu médico. O Vialy só lembra a data que você informar.</p>
-   <div class="list" id="exList"></div>
-   <form id="exForm" autocomplete="off" style="gap:12px">
-    <div class="row">
-     <label>Exame<input id="exNome" type="text" maxlength="60" placeholder="ex.: hemograma" required></label>
-     <label>Repetir a cada (meses)<input id="exMeses" type="number" inputmode="numeric" min="1" max="60" step="1" required></label>
-     <label>Último feito em<input id="exUlt" type="date"></label>
-    </div>
-    <button class="pri" type="submit" style="justify-self:start">Adicionar exame</button>
-   </form>
-  </div></div>
  </div>
 </section>
 
@@ -496,7 +518,7 @@ legend{font-weight:800;padding:0 6px}
    <li>IMC é só informativo e usa as faixas gerais para adultos. A meta de peso é sua; combine com o profissional.</li>
   </ol>
   <h3 style="margin-top:20px">Lembretes e o que só um app nativo resolveria</h3>
-  <p style="max-width:70ch">Esta é uma versão de teste instalável (PWA). Ela funciona sem internet depois da primeira abertura, mas um app da web não consegue garantir alarme com o celular bloqueado ou o app fechado. Para não esquecer nenhuma dose, use o arquivo de lembretes da aba Agenda: quem toca o alarme é a agenda do próprio celular. O aviso do app aparece só enquanto ele está aberto ou acabou de ir para segundo plano. Notificação garantida fica para a versão de loja (App Store).</p>
+  <p style="max-width:70ch">Esta é uma versão de teste instalável (PWA). Ela funciona sem internet depois da primeira abertura, mas um app da web não consegue garantir alarme com o celular bloqueado ou o app fechado. Para não esquecer nenhuma dose, use o arquivo de lembretes da aba Notificações: quem toca o alarme é a agenda do próprio celular. O aviso do app aparece só enquanto ele está aberto ou acabou de ir para segundo plano. Notificação garantida fica para a versão de loja (App Store).</p>
   <p style="max-width:70ch">Os dados de cada usuário (nome, nascimento, peso, altura, medicamentos e aplicações) ficam só neste aparelho. Nada é enviado para servidor nenhum, nem para quem fez o app. Por isso cada pessoa da família usa o próprio celular, e trocar de aparelho exige restaurar a cópia de segurança.</p>
   <p class="small" id="mode2" style="opacity:.8"></p>
  </div>
@@ -1095,7 +1117,7 @@ $('pList').addEventListener('click',async e=>{
 $('trocar').addEventListener('click',()=>{ui.stack=[];ui.perfil=null;LS.set('ap.perfilAtual',null);render();window.scrollTo(0,0)});
 
 /* ---------- Navegação por abas ---------- */
-const TABS=['inicio','registrar','agenda','historico','peso','remedios','avisos'];
+const TABS=['inicio','registrar','agenda','exames','notif','historico','peso','remedios','avisos'];
 function showTab(dir){
  document.querySelectorAll('.pg').forEach(s=>{const on=s.id===ui.tab;s.classList.toggle('on',on);if(on&&dir){s.classList.remove('volta');if(dir==='back'){void s.offsetWidth;s.classList.add('volta')}}});
  const nav=$('tabs');let cur=null;
@@ -1394,7 +1416,7 @@ function render(){
  }).join(''):'<div class="empty">Nenhuma aplicação registrada ainda.</div>';
  $('more').hidden=true;
  // lista de remédios
- $('medList').innerHTML=hasMed?M().map(m=>'<div class="item"><div><b>'+esc(m.nome)+'</b><br><span class="small">'+VIA[m.via]+(m.prep==='po'&&m.vial&&m.dil?' · frasco '+fmtN(m.vial,3)+' mg + '+fmtN(m.dil,3)+' mL':'')+(m.conc?' · '+fmtN(m.conc,3)+' '+UN[m.concU]+'/mL':'')+(m.dose?' · dose '+fmtN(m.dose)+' '+UN[m.doseU]:'')+' · seringa '+SY[serId(m.ser)].n+(freqTxt(m)?'<br>'+esc(freqTxt(m)):'')+(estTxt(m)?'<br><b'+(estoque(m)&&estoque(m).baixo?' class="warn"':'')+'>'+esc(estTxt(m))+'</b>':'')+'</span></div><div><button type="button" class="ghost" data-a="hist" data-id="'+esc(m.id)+'">Histórico antigo</button> <button type="button" class="ghost" data-a="edit" data-id="'+esc(m.id)+'">Editar</button> <button type="button" class="del" data-a="del" data-id="'+esc(m.id)+'">Remover</button></div></div>').join(''):'<div class="empty">Use um dos modelos ao lado para começar.</div>';
+ $('medList').innerHTML=hasMed?M().map(m=>'<div class="item"><div><b>'+esc(m.nome)+'</b><br><span class="small">'+VIA[m.via]+(m.prep==='po'&&m.vial&&m.dil?' · frasco '+fmtN(m.vial,3)+' mg + '+fmtN(m.dil,3)+' mL':'')+(m.conc?' · '+fmtN(m.conc,3)+' '+UN[m.concU]+'/mL':'')+(m.dose?' · dose '+fmtN(m.dose)+' '+UN[m.doseU]:'')+' · seringa '+SY[serId(m.ser)].n+(freqTxt(m)?'<br>'+esc(freqTxt(m)):'')+(estTxt(m)?'<br><b'+(estoque(m)&&estoque(m).baixo?' class="warn"':'')+'>'+esc(estTxt(m))+'</b>':'')+'</span></div><div class="btns"><button type="button" class="ghost" data-a="hist" data-id="'+esc(m.id)+'">Histórico antigo</button> <button type="button" class="ghost" data-a="edit" data-id="'+esc(m.id)+'">Editar</button> <button type="button" class="del" data-a="del" data-id="'+esc(m.id)+'">Remover</button></div></div>').join(''):'<div class="empty">Use um dos modelos ao lado para começar.</div>';
  if(document.activeElement!==$('cfgDias'))$('cfgDias').value=S.cfg.minDias??7;
  if(document.activeElement!==$('cfgReac'))$('cfgReac').value=reacDias();
  renderCalc();
@@ -1541,9 +1563,9 @@ instUI();
 const temNotif='Notification' in window;
 function pcUI(){
  const t=$('pcTxt'),b=$('pcBtn');b.hidden=true;
- if(!temNotif){t.textContent=ios&&!standalone?'No iPhone, os avisos só funcionam com o Vialy instalado na tela de início (veja a aba Início). Use também os lembretes na agenda, ao lado.':'Este navegador não mostra avisos. Use os lembretes na agenda, ao lado.';return}
+ if(!temNotif){t.textContent=ios&&!standalone?'No iPhone, os avisos só funcionam com o Vialy instalado na tela de início (veja a aba Início). Use também o arquivo de lembretes, ao lado.':'Este navegador não mostra avisos. Use o arquivo de lembretes, ao lado.';return}
  const p=Notification.permission;
- if(p==='granted')t.textContent='Ligado. Enquanto o Vialy estiver aberto ou recém-minimizado, o celular avisa 15 minutos antes e na hora. Com o app fechado não há aviso: para isso use os lembretes na agenda.';
+ if(p==='granted')t.textContent='Ligado. Enquanto o Vialy estiver aberto ou recém-minimizado, o celular avisa 15 minutos antes e na hora. Com o app fechado não há aviso: para isso use o arquivo de lembretes, ao lado.';
  else if(p==='denied')t.textContent='Os avisos foram bloqueados. Para ligar, permita notificações para o Vialy nos ajustes do celular ou do navegador.';
  else{t.textContent='Permita os avisos para ser lembrado 15 minutos antes e na hora, enquanto o app estiver aberto ou recém-minimizado.';b.textContent='Permitir avisos';b.hidden=false}
 }
