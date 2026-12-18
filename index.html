@@ -144,6 +144,37 @@ details summary{cursor:pointer;font-weight:700;min-height:44px;display:flex;alig
 .lemb h3{margin:0}
 .inst{background:var(--bg);border-radius:14px;padding:14px 16px;margin-top:18px;display:grid;gap:8px}
 .inst h3{margin:0}.inst ol{margin:0;padding-left:1.2em}
+/* Campos do mesmo tamanho: mesma altura e rótulos alinhados na linha */
+.row{grid-template-columns:repeat(auto-fit,minmax(min(100%,140px),1fr))}
+@supports (grid-template-rows:subgrid){.row>label{grid-row:span 3;grid-template-rows:subgrid;row-gap:4px;align-content:start}}
+input:not([type=checkbox]):not([type=radio]),select{height:48px;min-height:48px}
+input[type=date],input[type=datetime-local],input[type=time]{-webkit-appearance:none;appearance:none;text-align:left;display:block;line-height:30px}
+input[type=date]::-webkit-date-and-time-value,input[type=datetime-local]::-webkit-date-and-time-value,input[type=time]::-webkit-date-and-time-value{text-align:left}
+.lb{font-weight:600;font-size:15px;margin-bottom:4px}
+.seg label{display:flex;align-items:center;justify-content:center;min-height:48px;padding:6px 8px;line-height:1.2}
+.dias{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px}
+.dias button{min-height:44px;padding:0;border-radius:10px;background:var(--card);border:1.5px solid var(--line)}
+.dias button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.horas{display:grid;gap:8px;grid-template-columns:repeat(auto-fill,minmax(130px,1fr))}
+.horas span{display:flex;gap:6px}
+.prev{display:grid;gap:8px;grid-template-columns:repeat(4,minmax(0,1fr))}
+.prev div{background:var(--card);border-radius:10px;padding:8px 4px;text-align:center;line-height:1.2;font-size:13px}
+.prev b{display:block;font-size:20px}
+.box{background:var(--field);border-radius:14px;padding:14px 16px;display:grid;gap:10px}
+fieldset{border:1.5px solid var(--line);border-radius:14px;padding:12px 14px;margin:0;display:grid;gap:12px}
+legend{font-weight:800;padding:0 6px}
+.hoje{background:var(--bg);border-radius:14px;padding:16px;display:grid;gap:4px;margin-top:24px}
+.hoje h3{margin:0 0 4px}
+.hi{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px 12px;align-items:center;padding:10px 0;border-top:1px solid var(--line)}
+.hi .ok{color:#2b6a52;font-weight:800}
+.quick{grid-column:1/-1;background:var(--field);border-radius:12px;padding:12px 14px;display:grid;gap:8px}
+.btns{display:flex;gap:8px;flex-wrap:wrap}
+.chips{display:flex;gap:8px;flex-wrap:wrap}
+.chips label{display:flex;align-items:center;gap:6px;min-height:44px;padding:6px 12px;border:1.5px solid var(--line);border-radius:99px;background:var(--card);font-weight:600;cursor:pointer}
+.chips input{width:18px;height:18px;min-height:0;accent-color:#14224a}
+.chips label:has(input:checked){background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.rg.reac{fill:rgba(178,58,34,.35);stroke:#b23a22;stroke-width:3;stroke-dasharray:6 3}
+.bar2{height:10px;border-radius:99px;background:var(--card);overflow:hidden}.bar2 i{display:block;height:100%;background:var(--acc)}
 @media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 </style>
 </head>
@@ -211,6 +242,7 @@ details summary{cursor:pointer;font-weight:700;min-height:44px;display:flex;alig
    <div class="tile" style="background:var(--bg)"><span class="small mute">Última aplicação</span><b id="hUlt" style="font-size:18px">–</b></div>
   </div>
  </div>
+ <div class="wrap"><div class="hoje" id="hoje" aria-live="polite"></div></div>
 </section>
 
 <section class="band pg" id="registrar">
@@ -231,6 +263,7 @@ details summary{cursor:pointer;font-weight:700;min-height:44px;display:flex;alig
       <span><i style="background:var(--acc);border-color:var(--acc)"></i>Sugerida</span>
       <span><i style="background:var(--rec)"></i>Usada há pouco</span>
       <span><i style="background:var(--used)"></i>Já usada</span>
+      <span><i style="background:rgba(178,58,34,.35);border-color:#b23a22;border-style:dashed"></i>Reação recente</span>
       <span><i style="border-style:dashed"></i>Livre</span>
      </div>
      <p class="small" id="mapInfo" aria-live="polite" style="margin:6px 0">Toque numa região para escolher onde aplicou.</p>
@@ -262,6 +295,12 @@ details summary{cursor:pointer;font-weight:700;min-height:44px;display:flex;alig
      <label>Peso do dia (kg)<input id="fPeso" type="number" inputmode="decimal" min="0" step="0.1" placeholder="opcional"></label>
     </div>
     <label>Observação<input id="fObs" type="text" maxlength="200" placeholder="opcional"></label>
+    <details id="fReacBox"><summary>Houve reação no local? (opcional)</summary>
+     <div style="padding:10px 0 0;display:grid;gap:8px">
+      <div class="chips" id="fReac"></div>
+      <p class="small mute" style="margin:0">Marcando algo aqui, o rodízio evita essa região pelos próximos dias (ajustável em Medicamentos). Reação forte, que piora ou não passa deve ser vista pelo profissional de saúde.</p>
+     </div>
+    </details>
     <p class="small mute" style="margin:-6px 0 0">Data em branco = agora, no momento de salvar.</p>
     <button class="pri" type="submit" id="fSave">Salvar aplicação</button>
    </form>
@@ -282,7 +321,7 @@ details summary{cursor:pointer;font-weight:700;min-height:44px;display:flex;alig
    <div>
     <h3>Lembrete no celular</h3>
     <p class="small" style="margin:0">Baixe um arquivo de agenda com as próximas aplicações dos próximos 60 dias, com alarme 15 minutos antes e na hora. Abra o arquivo no celular e adicione os eventos à sua agenda: o alarme toca mesmo com o Vialy fechado.</p>
-    <p class="small mute" style="margin:0">Os horários vêm do intervalo de cada medicamento. Se você atrasar ou adiantar uma dose, ou mudar o intervalo, baixe de novo e apague os eventos antigos.</p>
+    <p class="small mute" style="margin:0">Os horários vêm da frequência de cada medicamento. Se você atrasar ou adiantar uma dose, ou mudar a frequência, baixe de novo e apague os eventos antigos.</p>
     <button type="button" class="pri" id="icsBtn" style="justify-self:start">Baixar lembretes (.ics)</button>
    </div>
    <div>
@@ -293,6 +332,19 @@ details summary{cursor:pointer;font-weight:700;min-height:44px;display:flex;alig
   </div>
   <p class="mute small">Com o app aberto, a faixa coral no topo também avisa 15 minutos antes.</p>
   <div class="agenda" id="agList"></div>
+  <div class="lemb" style="margin-top:24px"><div>
+   <h3>Exames periódicos</h3>
+   <p class="small mute" style="margin:0">Quais exames repetir e de quanto em quanto tempo é decisão do seu médico. O Vialy só lembra a data que você informar.</p>
+   <div class="list" id="exList"></div>
+   <form id="exForm" autocomplete="off" style="gap:12px">
+    <div class="row">
+     <label>Exame<input id="exNome" type="text" maxlength="60" placeholder="ex.: hemograma" required></label>
+     <label>Repetir a cada (meses)<input id="exMeses" type="number" inputmode="numeric" min="1" max="60" step="1" required></label>
+     <label>Último feito em<input id="exUlt" type="date"></label>
+    </div>
+    <button class="pri" type="submit" style="justify-self:start">Adicionar exame</button>
+   </form>
+  </div></div>
  </div>
 </section>
 
@@ -316,6 +368,16 @@ details summary{cursor:pointer;font-weight:700;min-height:44px;display:flex;alig
   <h2>Histórico de peso</h2>
   <p class="mute" style="max-width:70ch">Junta o peso do cadastro, o peso do dia informado em cada aplicação e as pesagens avulsas registradas aqui.</p>
   <div class="tiles" id="wTiles"></div>
+  <div class="box" id="wMetaBox" style="margin-bottom:16px">
+   <form id="wMetaF" autocomplete="off" style="gap:12px">
+    <div class="row">
+     <label>Meta de peso (kg)<input id="wMeta" type="number" inputmode="decimal" min="20" max="400" step="0.1" placeholder="opcional"></label>
+     <label>Altura (cm)<input id="wAlt" type="number" inputmode="numeric" min="50" max="250" step="1" placeholder="para o IMC"></label>
+    </div>
+    <button class="pri" type="submit" style="justify-self:start">Salvar meta e altura</button>
+   </form>
+   <div id="wMetaOut" class="small"></div>
+  </div>
   <div class="chartBox" id="wChart"></div>
   <div class="grid2" style="margin-top:24px">
    <form id="wForm" autocomplete="off" style="background:var(--field);padding:16px;border-radius:14px;align-self:start">
@@ -339,10 +401,25 @@ details summary{cursor:pointer;font-weight:700;min-height:44px;display:flex;alig
  <div class="wrap grid2">
   <div>
    <h2>Medicamentos</h2>
+   <div class="box" id="retroBox" hidden style="margin-bottom:16px">
+    <h3 style="margin:0">Você já usava <span id="retroNome"></span> antes?</h3>
+    <p class="small" style="margin:0">O Vialy pode preencher o histórico passado pela frequência que você cadastrou, para acertar a contagem e a data da próxima dose.</p>
+    <form id="retroF" autocomplete="off" style="gap:12px">
+     <div class="row">
+      <label>Usa desde<input id="retroDe" type="date" required></label>
+      <label>Última aplicação<input id="retroAte" type="date"></label>
+     </div>
+     <p class="small" id="retroInfo" style="margin:0"></p>
+     <div class="btns"><button class="pri" type="submit">Preencher histórico</button><button type="button" class="ghost" id="retroNo">Agora não</button></div>
+    </form>
+    <p class="small mute" style="margin:0">As aplicações criadas ficam marcadas como <b>estimadas</b>: sem região, fora do rodízio e fora da conta do estoque.</p>
+   </div>
    <div class="list" id="medList"></div>
    <div style="margin-top:16px;display:grid;gap:8px">
     <label>Repetir a mesma região só depois de (dias)<input id="cfgDias" type="number" min="0" step="1" inputmode="numeric"></label>
     <p class="small mute" style="margin:0">Padrão de 7 dias é uma suposição minha para o esboço, não uma regra clínica. Ajuste com seu médico ou enfermeiro.</p>
+    <label>Evitar região com reação por (dias)<input id="cfgReac" type="number" min="0" step="1" inputmode="numeric"></label>
+    <p class="small mute" style="margin:0">Quando você marca dor, caroço ou outra reação numa aplicação, o rodízio pula aquela região por esse tempo. O padrão de 14 dias também é suposição minha: confirme com o profissional.</p>
    </div>
   </div>
   <form id="mForm" autocomplete="off" style="background:var(--bg);padding:16px;border-radius:14px">
@@ -367,10 +444,34 @@ details summary{cursor:pointer;font-weight:700;min-height:44px;display:flex;alig
     <label>Dose usual<select id="mDoseSel"></select><input id="mDose" type="number" inputmode="decimal" min="0" step="any"></label>
     <label>Unidade<select id="mDoseU"><option value="mg">mg</option><option value="mcg">mcg</option><option value="UI">UI</option><option value="ml">mL</option><option value="tr">UI na escala</option></select></label>
    </div>
-   <div class="row">
-    <label>Repetir a cada<input id="mInt" type="number" inputmode="decimal" min="0" step="any"></label>
-    <label>Período<select id="mIntU"><option value="h">horas</option><option value="d">dias</option></select></label>
-   </div>
+   <fieldset>
+    <legend>Quando aplica</legend>
+    <div class="seg" role="radiogroup" aria-label="Frequência">
+     <label><input type="radio" name="mFq" value="int" checked>A cada X</label>
+     <label><input type="radio" name="mFq" value="sem">Dias da semana</label>
+     <label><input type="radio" name="mFq" value="dia">Todo dia</label>
+    </div>
+    <div class="row" id="fqInt">
+     <label>Repetir a cada<input id="mInt" type="number" inputmode="decimal" min="0" step="any"></label>
+     <label>Período<select id="mIntU"><option value="h">horas</option><option value="d">dias</option></select></label>
+    </div>
+    <div id="fqSem" hidden><div class="lb">Dias da semana</div><div class="dias" id="mDias"></div></div>
+    <div class="row" id="fqHora">
+     <label>Horário da dose<input id="mHora" type="time"></label>
+    </div>
+    <div id="fqDia" hidden><div class="lb">Horários do dia</div><div class="horas" id="mHoras"></div><button type="button" class="ghost" id="mHoraAdd" style="justify-self:start;margin-top:8px">+ Adicionar horário</button></div>
+    <div><div class="lb">Próximas aplicações</div><div class="prev" id="mPrev"></div><p class="small mute" id="mPrevTxt" style="margin:6px 0 0"></p></div>
+   </fieldset>
+   <fieldset>
+    <legend>Estoque (opcional)</legend>
+    <div class="row">
+     <label id="mFVolL">mL em cada frasco ou ampola<input id="mFVol" type="number" inputmode="decimal" min="0" step="any" placeholder="ex.: 10"></label>
+     <label>Frascos fechados<input id="mEstF" type="number" inputmode="numeric" min="0" step="1" placeholder="ex.: 2"></label>
+     <label>Resta no frasco aberto (mL)<input id="mEstA" type="number" inputmode="decimal" min="0" step="any" placeholder="cheio"></label>
+     <label>Avisar quando restarem (aplicações)<input id="mEstAv" type="number" inputmode="numeric" min="0" step="1" placeholder="3"></label>
+    </div>
+    <p class="small" id="mEstInfo" style="margin:0"></p>
+   </fieldset>
    <div style="display:flex;gap:10px;flex-wrap:wrap"><button class="pri" type="submit">Salvar medicamento</button><button type="button" class="ghost" id="mCancel" hidden>Cancelar edição</button></div>
   </form>
  </div>
@@ -389,6 +490,10 @@ details summary{cursor:pointer;font-weight:700;min-height:44px;display:flex;alig
    <li>Seringas de insulina são calibradas para insulina U‑100. Insulina de outra concentração (U‑200, U‑300) em geral é usada só em caneta. Não use seringa U‑100 para elas sem orientação.</li>
    <li>Frasco em pó: a conta é concentração = mg do frasco ÷ mL de diluente, e volume = dose × diluente ÷ mg do frasco (a mesma lógica da calculadora de reconstituição de referência). Ela considera que o pó não muda o volume final, o que é a simplificação usual, mas em alguns produtos o volume final é um pouco maior. O tipo de diluente (água bacteriostática, estéril, soro) não muda a conta; qual usar depende da bula e do profissional.</li>
    <li>Nas seringas de 3 e 5 mL o cálculo mostra mL, não UI. Para insulina, o habitual é a seringa de insulina U‑100; confirme antes de usar uma seringa em mL.</li>
+   <li>Reação no local: o tempo em que o rodízio evita a região (14 dias por padrão) é suposição minha e ajustável. Reação forte, que piora ou não passa deve ser vista pelo profissional.</li>
+   <li>Aplicações estimadas (opção "Já usava antes") são preenchidas pelo app a partir da frequência cadastrada. Servem só para organizar o histórico e acertar a data da próxima. Não têm região, não entram no rodízio nem no estoque.</li>
+   <li>O estoque é uma conta simples: mL que você informou menos os mL registrados nas aplicações. Perdas na aspiração e no espaço morto da agulha não entram, então o frasco pode acabar antes. Confira o frasco de verdade.</li>
+   <li>IMC é só informativo e usa as faixas gerais para adultos. A meta de peso é sua; combine com o profissional.</li>
   </ol>
   <h3 style="margin-top:20px">Lembretes e o que só um app nativo resolveria</h3>
   <p style="max-width:70ch">Esta é uma versão de teste instalável (PWA). Ela funciona sem internet depois da primeira abertura, mas um app da web não consegue garantir alarme com o celular bloqueado ou o app fechado. Para não esquecer nenhuma dose, use o arquivo de lembretes da aba Agenda: quem toca o alarme é a agenda do próprio celular. O aviso do app aparece só enquanto ele está aberto ou acabou de ir para segundo plano. Notificação garantida fica para a versão de loja (App Store).</p>
@@ -465,13 +570,13 @@ const rdTxt=(vol,id)=>{const s=SY[serId(id)];return s.sc==='ui'?fmtN(vol*100,1)+
 
 /* ---------- Estado e armazenamento ---------- */
 const LS={get(k,d){try{const v=JSON.parse(localStorage.getItem(k));return v??d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
-const S={pesos:LS.get('ap.pesos',[]),meds:LS.get('ap.meds',[]),entries:LS.get('ap.entries',[]),perfis:LS.get('ap.perfis',[]),cfg:LS.get('ap.cfg',{id:'cfg',kind:'cfg',minDias:7})};
-const ui={tab:'inicio',stack:[],pos:{},region:null,editMed:null,histN:20,undo:null,perfil:LS.get('ap.perfilAtual',null),editPerfil:null,delPerfil:null};
+const S={exames:LS.get('ap.exames',[]),pesos:LS.get('ap.pesos',[]),meds:LS.get('ap.meds',[]),entries:LS.get('ap.entries',[]),perfis:LS.get('ap.perfis',[]),cfg:LS.get('ap.cfg',{id:'cfg',kind:'cfg',minDias:7})};
+const ui={tab:'inicio',stack:[],pos:{},region:null,quick:null,retro:null,editMed:null,histN:20,undo:null,perfil:LS.get('ap.perfilAtual',null),editPerfil:null,delPerfil:null};
 let db=null,uid=null,mode='local';ui.foto=null;ui.histMais={};
-const saveLocal=()=>{LS.set('ap.perfis',S.perfis);LS.set('ap.pesos',S.pesos);LS.set('ap.meds',S.meds);LS.set('ap.entries',S.entries);LS.set('ap.cfg',S.cfg)};
+const saveLocal=()=>{LS.set('ap.exames',S.exames);LS.set('ap.perfis',S.perfis);LS.set('ap.pesos',S.pesos);LS.set('ap.meds',S.meds);LS.set('ap.entries',S.entries);LS.set('ap.cfg',S.cfg)};
 const col=k=>k==='entries'?db.collection('data/users/'+uid):db.collection('data/users/'+uid+'/lists/meds');
 const clean=o=>{const c={...o};delete c.pend;return c};
-const arr=k=>k==='entries'?S.entries:k==='perfis'?S.perfis:k==='pesos'?S.pesos:S.meds;
+const arr=k=>k==='entries'?S.entries:k==='perfis'?S.perfis:k==='pesos'?S.pesos:k==='exames'?S.exames:S.meds;
 /* Usuário atual: itens antigos sem dono pertencem ao primeiro usuário (cfg.perfilPadrao) */
 const mine=x=>x.perfil?x.perfil===ui.perfil:!!ui.perfil&&ui.perfil===S.cfg.perfilPadrao;
 const E=()=>S.entries.filter(mine),M=()=>S.meds.filter(mine),P=()=>S.perfis.find(p=>p.id===ui.perfil);
@@ -493,6 +598,20 @@ async function del(k,id){
  if(db){try{await col(k).doc(id).delete()}catch(e){toast('Não consegui apagar na conta.')}}
  return o;
 }
+/* Vários itens de uma vez: salva e redesenha uma vez só */
+async function putMany(k,list){
+ const a=arr(k);for(const o of list){const i=a.findIndex(x=>x.id===o.id);if(i>=0)a[i]=o;else a.push(o);if(!db)o.pend=true}
+ saveLocal();render();
+ if(db)for(const o of list){try{await col(k).doc(o.id).set(clean(o))}catch(e){o.pend=true}}
+ saveLocal();
+}
+async function delMany(k,ids){
+ const set=new Set(ids),a=arr(k),out=a.filter(x=>set.has(x.id));
+ for(const x of out)a.splice(a.indexOf(x),1);
+ saveLocal();render();
+ if(db)for(const x of out){try{await col(k).doc(x.id).delete()}catch(e){}}
+ return out;
+}
 function setMode(m){
  mode=m;
  const t={local:'Os dados ficam só neste aparelho e não vão para nenhum servidor. Faça uma cópia de segurança (aba Histórico) de vez em quando: apagar o app ou os dados do navegador apaga o histórico.'}[m]||'';
@@ -501,7 +620,7 @@ function setMode(m){
 setMode('local');
 
 function merge(k,docs){
- const local=LS.get({entries:'ap.entries',meds:'ap.meds',perfis:'ap.perfis',pesos:'ap.pesos'}[k],[]).filter(x=>x.pend&&!docs.some(d=>d.id===x.id));
+ const local=LS.get({entries:'ap.entries',meds:'ap.meds',perfis:'ap.perfis',pesos:'ap.pesos',exames:'ap.exames'}[k],[]).filter(x=>x.pend&&!docs.some(d=>d.id===x.id));
  local.forEach(x=>{col(k).doc(x.id).set(clean(x)).catch(()=>{})});
  return docs.concat(local.map(clean));
 }
@@ -535,21 +654,61 @@ function calc(dose,unit,conc,concU,ser,po){
 }
 
 /* ---------- Agenda e rodízio ---------- */
-const lastOf=medId=>E().filter(e=>e.medId===medId).sort((a,b)=>b.ts-a.ts)[0];
+const lastOf=medId=>S.entries.filter(e=>e.medId===medId).sort((a,b)=>b.ts-a.ts)[0];
+/* Frequência: int = a cada X horas/dias; sem = dias fixos da semana; dia = todo dia em um ou mais horários */
+const FQ=m=>m.fq==='sem'||m.fq==='dia'?m.fq:'int';
+const okHM=h=>/^\d\d:\d\d$/.test(h||'');
+const horasDe=m=>{const h=(FQ(m)==='dia'?(m.horas||[]):[m.hora]).filter(okHM);return h.length?[...new Set(h)].sort():['08:00']};
+const atHM=(t,hm)=>{const [h,mi]=hm.split(':').map(Number),x=new Date(t);x.setHours(h,mi,0,0);return x.getTime()};
+const ivOf=m=>num(m.intVal)*(m.intU==='d'?DAY:HOUR);
+function slots(m,t0,ate,max){
+ const out=[],f=FQ(m),d0=new Date(t0);d0.setHours(0,0,0,0);
+ if(f==='sem'&&!(m.dias||[]).length)return out;
+ for(let i=0;i<1500&&out.length<max;i++){
+  const day=new Date(d0.getFullYear(),d0.getMonth(),d0.getDate()+i);
+  if(day.getTime()>ate)break;
+  if(f==='sem'&&!m.dias.includes(day.getDay()))continue;
+  for(const hm of horasDe(m)){const t=atHM(day,hm);if(t>=t0&&t<=ate&&out.length<max)out.push(t)}
+ }
+ return out;
+}
+/* Folga depois da última aplicação: quem aplica um pouco antes da hora não "pula" a dose seguinte */
+function folga(m){
+ if(FQ(m)!=='dia')return 12*HOUR;
+ const h=horasDe(m).map(x=>atHM(0,x));if(h.length<2)return 12*HOUR;
+ let g=DAY;h.forEach((t,i)=>{const n=i<h.length-1?h[i+1]:h[0]+DAY;g=Math.min(g,n-t)});return Math.max(g/2,HOUR);
+}
 function nextFor(m){
  const l=lastOf(m.id);
  if(m.prox&&(!l||m.prox>l.ts))return{ts:m.prox,manual:true,last:l};
- const iv=num(m.intVal)*(m.intU==='d'?DAY:HOUR);
- if(!l||!(iv>0))return{ts:null,last:l};
- return{ts:l.ts+iv,last:l};
+ if(FQ(m)==='int'){
+  const iv=ivOf(m);if(!l||!(iv>0))return{ts:null,last:l};
+  let ts=l.ts+iv;if(m.intU==='d'&&okHM(m.hora))ts=atHM(ts,m.hora);
+  return{ts,last:l};
+ }
+ const from=l?l.ts+folga(m):Date.now()-6*HOUR;
+ return{ts:slots(m,from,from+800*DAY,1)[0]||null,last:l};
 }
+const DSEM=['dom','seg','ter','qua','qui','sex','sáb'];
+const lista=a=>a.length<2?a.join(''):a.slice(0,-1).join(', ')+' e '+a[a.length-1];
+function freqTxt(m){
+ const f=FQ(m);
+ if(f==='sem')return(m.dias||[]).length?lista(m.dias.slice().sort().map(d=>DSEM[d]))+' às '+horasDe(m)[0]:'';
+ if(f==='dia')return'todo dia às '+lista(horasDe(m));
+ if(!m.intVal)return'';
+ return'a cada '+fmtN(m.intVal)+' '+(m.intU==='d'?'dia(s)':'h')+(m.intU==='d'&&okHM(m.hora)?' às '+m.hora:'');
+}
+/* Reação no local: região fica fora do rodízio por cfg.reacDias */
+const reacDias=()=>{const v=num(S.cfg.reacDias);return v>=0?v:14};
+function regionReac(id){let t=0;for(const e of E())if(e.regiao===id&&e.reac&&(e.reac.tipos||[]).length){const r=Math.max(e.ts,e.reac.ts||0);if(r>t)t=r}return t?t+reacDias()*DAY:0}
+const TREAC=['Dor','Vermelhidão','Inchaço','Caroço ou nódulo','Hematoma','Coceira','Outra'];
 function regionLast(id){let t=0;for(const e of E())if(e.regiao===id&&e.ts>t)t=e.ts;return t}
 function suggest(via){
  const now=Date.now(),min=(num(S.cfg.minDias)||0)*DAY;
  const last=E().filter(e=>e.via===via&&RB[e.regiao]).sort((a,b)=>b.ts-a.ts)[0];
  const li=last?ORDER.indexOf(last.regiao):-1;
- const c=R.filter(r=>r.via===via).map(r=>{const lt=regionLast(r.id);return{r,lt,ok:!lt||now-lt>=min,d:((ORDER.indexOf(r.id)-li+ORDER.length)%ORDER.length)||ORDER.length}});
- const pool=c.some(x=>x.ok)?c.filter(x=>x.ok):c;
+ const c=R.filter(r=>r.via===via).map(r=>{const lt=regionLast(r.id);return{r,lt,ok:(!lt||now-lt>=min)&&!(regionReac(r.id)>now),d:((ORDER.indexOf(r.id)-li+ORDER.length)%ORDER.length)||ORDER.length}});
+ const sem=c.filter(x=>!(regionReac(x.r.id)>now)),pool=c.some(x=>x.ok)?c.filter(x=>x.ok):sem.length?sem:c;
  pool.sort((a,b)=>(a.lt-b.lt)||(a.d-b.d));
  return pool[0]&&pool[0].r;
 }
@@ -581,8 +740,9 @@ function paintMap(){
  const via=curVia(),sg=suggest(via),now=Date.now(),min=(num(S.cfg.minDias)||0)*DAY;
  document.querySelectorAll('.rg').forEach(el=>{
   const r=RB[el.dataset.id],lt=regionLast(r.id);
-  el.setAttribute('class','rg'+(r.via!==via?' off':'')+(lt?(now-lt<min?' rec':' used'):'')+(sg&&sg.id===r.id?' sug':'')+(ui.region===r.id?' sel':''));
-  el.setAttribute('aria-label',r.n+(lt?', última vez '+fmt(lt):', ainda não usada')+(r.via!==via?', não é '+VIA[via].toLowerCase():''));
+  const rx=regionReac(r.id)>now;
+  el.setAttribute('class','rg'+(r.via!==via?' off':'')+(lt?(now-lt<min?' rec':' used'):'')+(rx?' reac':'')+(sg&&sg.id===r.id?' sug':'')+(ui.region===r.id?' sel':''));
+  el.setAttribute('aria-label',r.n+(lt?', última vez '+fmt(lt):', ainda não usada')+(rx?', reação recente':'')+(r.via!==via?', não é '+VIA[via].toLowerCase():''));
  });
  return sg;
 }
@@ -590,7 +750,8 @@ function pick(id){
  const r=RB[id];if(!r)return;
  if(r.via!==curVia()){$('mapInfo').textContent=r.n+' é região '+VIA[r.via].toLowerCase()+'. Troque a via no formulário para usá-la.';return}
  ui.region=id;const lt=regionLast(id);
- $('mapInfo').textContent='Escolhida: '+r.n+(lt?'. Última aplicação aqui: '+fmt(lt)+' ('+dur(Date.now()-lt)+' atrás).':'. Ainda não usada.');
+ const rx=regionReac(id);
+ $('mapInfo').textContent='Escolhida: '+r.n+(lt?'. Última aplicação aqui: '+fmt(lt)+' ('+dur(Date.now()-lt)+' atrás).':'. Ainda não usada.')+(rx>Date.now()?' Atenção: há reação registrada nesta região. O rodízio a evita até '+fmtD(rx)+'.':'');
  render();
 }
 $('map').addEventListener('click',e=>{const t=e.target.closest('.rg');if(t)pick(t.dataset.id)});
@@ -649,6 +810,35 @@ function mPoInfo(){
 }
 ['mPrep','mVial','mDil','mDose','mDoseU'].forEach(i=>$(i).addEventListener('input',mPoInfo));
 
+$('fReac').innerHTML=TREAC.map(t=>'<label><input type="checkbox" value="'+esc(t)+'">'+esc(t)+'</label>').join('');
+/* ---------- Nova aplicação (formulário, registro rápido e histórico estimado) ---------- */
+const poDe=m=>m.prep==='po'&&m.vial>0&&m.dil>0?{vial:m.vial,dil:m.dil}:null;
+const daMed=m=>({via:m.via||'sc',dose:num(m.dose),doseU:m.doseU||m.concU||'mg',conc:num(m.conc),concU:m.concU||'UI',ser:m.ser,po:poDe(m)});
+let seq=0;
+function novaAplic(m,o){
+ const r=calc(o.dose,o.doseU,o.conc,o.concU,o.ser,o.po)||{};
+ return{id:'a'+Date.now().toString(36)+(seq++).toString(36)+Math.random().toString(36).slice(2,5),perfil:ui.perfil,ts:o.ts,medId:m.id,medNome:m.nome,via:o.via,regiao:o.regiao||null,
+  dose:o.dose,doseU:o.doseU,conc:o.conc>0?o.conc:null,concU:o.concU,ser:serId(o.ser),
+  ...(o.po?{prep:'po',vial:o.po.vial,dil:o.po.dil}:{}),
+  leitura:isFinite(r.rd)?Math.round(r.rd*100)/100:null,ml:isFinite(r.vol)?Math.round(r.vol*1000)/1000:null,obs:o.obs||'',...(o.est?{est:true}:{})};
+}
+/* mL por aplicação pela dose usual do cadastro */
+function mlDose(m){const d=daMed(m),r=calc(d.dose,d.doseU,d.conc,d.concU,d.ser,d.po);return r&&isFinite(r.vol)&&r.vol>0?r.vol:null}
+/* Estoque em mL: frascos fechados × mL do frasco + o que resta no aberto − mL registrados desde a contagem */
+function estoque(m){
+ const e=m.est;if(!e||!(e.cap>0))return null;
+ const used=S.entries.filter(x=>x.medId===m.id&&!x.est&&x.ts>=e.desde&&x.ml>0).reduce((s,x)=>s+x.ml,0);
+ const tot=Math.max(0,(e.f||0)*e.cap+(e.a!=null?e.a:e.cap)-used),dm=mlDose(m);
+ const apps=dm?Math.floor(tot/dm+1e-9):null,rende=dm?Math.floor(e.cap/dm+1e-9):null;
+ let ate=null;if(apps!=null){const n=nextFor(m);if(n.ts){const p=apps>0?proximas(m,Date.now()+730*DAY,apps+1):[];ate=p[apps]||null}}
+ return{tot,apps,rende,ate,baixo:apps!=null&&apps<=(e.av!=null?e.av:3),cap:e.cap};
+}
+function estTxt(m){
+ const s=estoque(m);if(!s)return'';
+ if(s.apps==null)return'Estoque: '+fmtN(s.tot,1)+' mL';
+ return'Estoque: ~'+s.apps+' aplicação(ões)'+(s.ate?' · acaba por volta de '+fmtD(s.ate):'');
+}
+
 /* ---------- Formulário de aplicação ---------- */
 function fillFromMed(){
  const m=curMed();if(!m)return;
@@ -671,23 +861,63 @@ $('fReg').addEventListener('submit',e=>{
  if(!ui.region){toast('Toque no mapa para marcar a região.');$('map').scrollIntoView({behavior:'smooth',block:'center'});return}
  const dose=num($('fDose').value);if(!(dose>0)){toast('Informe a dose.');$('fDose').focus();return}
  const po=fPo();if(po&&!(po.vial>0&&po.dil>0)){toast('Escolha o conteúdo do frasco e o diluente.');return}
- const r=calc(dose,$('fUnit').value,num($('fConc').value),$('fConcU').value,$('fSer').value,po)||{};
  const w=$('fWhen').value,ts=w?new Date(w).getTime():Date.now();
  if(!isFinite(ts)){toast('Data inválida.');return}
- const o={id:'a'+Date.now().toString(36)+Math.random().toString(36).slice(2,6),perfil:ui.perfil,ts,medId:m.id,medNome:m.nome,via:curVia(),regiao:ui.region,
-  dose,doseU:$('fUnit').value,conc:num($('fConc').value)||null,concU:$('fConcU').value,ser:serId($('fSer').value),
-  ...(po?{prep:'po',vial:po.vial,dil:po.dil}:{}),
-  leitura:isFinite(r.rd)?Math.round(r.rd*100)/100:null,ml:isFinite(r.vol)?Math.round(r.vol*1000)/1000:null,obs:$('fObs').value.trim()};
+ const o=novaAplic(m,{ts,via:curVia(),regiao:ui.region,dose,doseU:$('fUnit').value,conc:num($('fConc').value),concU:$('fConcU').value,ser:$('fSer').value,po,obs:$('fObs').value.trim()});
+ const rc=[...document.querySelectorAll('#fReac input:checked')].map(x=>x.value);
+ if(rc.length)o.reac={tipos:rc,ts};
  const kg=num($('fPeso').value);if(kg>0&&kg<700)o.peso=Math.round(kg*10)/10;else if($('fPeso').value!==''){toast('Peso inválido.');$('fPeso').focus();return}
  put('entries',o);if(o.peso)syncPeso();
  if(m.prox&&m.prox<=ts+HOUR){m.prox=null;put('meds',m)}
  ui.region=null;$('fWhen').value='';$('fObs').value='';$('fPeso').value='';
+ document.querySelectorAll('#fReac input:checked').forEach(x=>x.checked=false);$('fReacBox').open=false;
  const n=nextFor(m);
  toast('Aplicação salva.'+(n.ts?' Próxima: '+fmt(n.ts)+'.':''));
  $('mapInfo').textContent='Registrado. A sugestão do mapa já considera esta aplicação.';
 });
 
 /* ---------- Medicamentos ---------- */
+const fqAtual=()=>document.querySelector('input[name=mFq]:checked').value;
+function fqUI(){
+ const f=fqAtual();
+ $('fqInt').hidden=f!=='int';$('fqSem').hidden=f!=='sem';$('fqDia').hidden=f!=='dia';
+ $('fqHora').hidden=f==='dia'||(f==='int'&&$('mIntU').value==='h');
+ mPrev();
+}
+$('mDias').innerHTML=DSEM.map((d,i)=>'<button type="button" data-d="'+i+'" aria-pressed="false" aria-label="'+d+'">'+d[0].toUpperCase()+'</button>').join('');
+$('mDias').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;b.setAttribute('aria-pressed',b.getAttribute('aria-pressed')==='true'?'false':'true');mPrev()});
+const diasSel=()=>[...$('mDias').querySelectorAll('[aria-pressed=true]')].map(b=>+b.dataset.d);
+function horasUI(list){
+ $('mHoras').innerHTML=(list&&list.length?list:['08:00']).map((h,i)=>'<span><input type="time" class="mH" value="'+esc(h)+'" aria-label="Horário '+(i+1)+'">'+(i?'<button type="button" class="del" data-h="'+i+'" aria-label="Remover horário">✕</button>':'')+'</span>').join('');
+}
+const horasSel=()=>[...document.querySelectorAll('.mH')].map(i=>i.value).filter(okHM);
+$('mHoraAdd').addEventListener('click',()=>{horasUI([...horasSel(),'20:00']);mPrev()});
+$('mHoras').addEventListener('click',e=>{const b=e.target.closest('button[data-h]');if(b){const l=horasSel();l.splice(+b.dataset.h,1);horasUI(l);mPrev()}});
+$('mHoras').addEventListener('input',mPrev);
+document.querySelectorAll('input[name=mFq]').forEach(i=>i.addEventListener('change',fqUI));
+['mInt','mIntU','mHora'].forEach(i=>$(i).addEventListener('input',()=>{fqUI()}));
+function mRascunho(){
+ const f=fqAtual();
+ return{id:'tmp',nome:$('mNome').value||'Medicamento',via:$('mVia').value,fq:f,
+  intVal:num($('mInt').value)||null,intU:$('mIntU').value,hora:$('mHora').value||null,
+  dias:diasSel(),horas:horasSel()};
+}
+function mPrev(){
+ const m=mRascunho(),agora=Date.now();let l=[];
+ if(FQ(m)==='int'){const iv=ivOf(m);if(iv>0){let t=okHM(m.hora)&&m.intU==='d'?atHM(agora,m.hora):agora;if(t<agora)t+=iv===0?0:iv;for(let i=0;i<4&&iv>0;i++){l.push(t);t+=iv}}}
+ else l=slots(m,agora,agora+400*DAY,4);
+ $('mPrev').innerHTML=l.length?l.map(t=>{const d=new Date(t);return '<div><span class="small mute">'+DSEM[d.getDay()]+'</span><b>'+d.getDate()+'</b><span class="small mute">'+d.toLocaleDateString('pt-BR',{month:'short'}).replace('.','')+' · '+horaBR(t)+'</span></div>'}).join(''):'<div style="grid-column:1/-1" class="small mute">Preencha a frequência para ver as próximas datas.</div>';
+ $('mPrevTxt').textContent=l.length?'A partir de agora, sem contar a última aplicação registrada.':'';
+}
+function mEstUI(){
+ const cap=num($('mFVol').value),f=num($('mEstF').value)||0,a=$('mEstA').value===''?cap:num($('mEstA').value);
+ const m={...mRascunho(),...{prep:$('mPrep').value,vial:num($('mVial').value),dil:num($('mDil').value),conc:num($('mConc').value),concU:$('mConcU').value,dose:num($('mDose').value),doseU:$('mDoseU').value,ser:$('mSer').value}};
+ const dm=mlDose(m);
+ $('mEstInfo').textContent=!(cap>0)?'Informe os mL do frasco para o Vialy contar quanto resta.':
+  (dm?'Cada aplicação usa '+fmtN(dm,3)+' mL, então um frasco de '+fmtN(cap,2)+' mL rende cerca de '+Math.floor(cap/dm+1e-9)+' aplicação(ões).':'Preencha dose e concentração para ver quantas aplicações rende.')+
+  (cap>0?' Total agora: '+fmtN(f*cap+(isFinite(a)?a:cap),2)+' mL.':'');
+}
+['mFVol','mEstF','mEstA','mEstAv','mDose','mDoseU','mConc','mConcU','mSer','mPrep','mVial','mDil'].forEach(i=>$(i).addEventListener('input',mEstUI));
 function medForm(m){
  ui.editMed=m?m.id:null;
  $('mTitle').textContent=m?'Editar '+m.nome:'Novo medicamento';$('mCancel').hidden=!m;
@@ -695,6 +925,12 @@ function medForm(m){
  $('mPrep').value=m?.prep==='po'?'po':'sol';CB.mVial.set(m?.vial);CB.mDil.set(m?.dil);
  $('mConc').value=m?.conc??'';$('mConcU').value=m?.concU||'UI';$('mDoseU').value=m?.doseU||'UI';CB.mDose.build();CB.mDose.set(m?.dose);mPoInfo();
  $('mInt').value=m?.intVal??'';$('mIntU').value=m?.intU||'h';
+ const f=m?FQ(m):'int';document.querySelector('input[name=mFq][value='+f+']').checked=true;
+ $('mHora').value=m&&okHM(m.hora)?m.hora:'08:00';
+ $('mDias').querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',String(!!(m&&(m.dias||[]).includes(+b.dataset.d)))));
+ horasUI(m&&(m.horas||[]).length?m.horas:['08:00']);
+ const e=m&&m.est;$('mFVol').value=e?.cap??'';$('mEstF').value=e?.f??'';$('mEstA').value=e&&e.a!=null?e.a:'';$('mEstAv').value=e?.av??'';
+ fqUI();mEstUI();
 }
 $('preIns').addEventListener('click',()=>{$('mPrep').value='sol';$('mNome').value=$('mNome').value||'Insulina';$('mVia').value='sc';$('mConc').value=100;$('mConcU').value='UI';$('mDoseU').value='UI';$('mSer').value='100';$('mInt').value=24;$('mIntU').value='h';CB.mDose.build();mPoInfo();$('mDose').focus()});
 $('prePo').addEventListener('click',()=>{$('mPrep').value='po';$('mConcU').value='mg';$('mDoseU').value='mg';CB.mDose.build();$('mSer').value='100';$('mIntU').value='d';mPoInfo();$('mNome').focus()});
@@ -706,19 +942,67 @@ $('mForm').addEventListener('submit',e=>{
  const isPo=prepUI('m'),vial=num($('mVial').value),dil=num($('mDil').value);
  if(isPo&&!(vial>0&&dil>0)){toast('Escolha o conteúdo do frasco e o diluente.');return}
  const old=S.meds.find(x=>x.id===ui.editMed);
+ const fq=fqAtual();
+ if(fq==='sem'&&!diasSel().length){toast('Escolha pelo menos um dia da semana.');return}
+ if(fq==='dia'&&!horasSel().length){toast('Informe pelo menos um horário.');return}
+ const cap=num($('mFVol').value),av=num($('mEstAv').value);
+ const ea=$('mEstA').value===''?null:num($('mEstA').value);
+ const est=cap>0?{cap,f:num($('mEstF').value)||0,a:ea!=null&&ea>=0?ea:cap,av:av>=0?av:3,desde:old&&old.est&&old.est.cap===cap&&old.est.f===(num($('mEstF').value)||0)&&old.est.a===(ea!=null&&ea>=0?ea:cap)?old.est.desde:Date.now()}:null;
  const m={perfil:ui.perfil,...(old||{}),id:old?old.id:'m'+Date.now().toString(36),kind:'med',nome,via:$('mVia').value,ser:$('mSer').value,
   conc:num($('mConc').value)||null,concU:$('mConcU').value,dose:num($('mDose').value)||null,doseU:$('mDoseU').value,
-  intVal:num($('mInt').value)||null,intU:$('mIntU').value,
+  fq,intVal:num($('mInt').value)||null,intU:$('mIntU').value,hora:okHM($('mHora').value)?$('mHora').value:null,
+  dias:fq==='sem'?diasSel():[],horas:fq==='dia'?horasSel():[],est,
   prep:isPo?'po':'sol',vial:isPo?vial:null,dil:isPo?dil:null};
  put('meds',m);medForm(null);
+ if(!old)setTimeout(()=>perguntaHist(m),120);
  if(!$('fMed').value||$('fMed').value===m.id){setTimeout(()=>{$('fMed').value=m.id;fillFromMed()},0)}
  toast((old?'Medicamento atualizado: ':'Medicamento salvo: ')+nome+'.');
 });
 $('medList').addEventListener('click',async e=>{
  const b=e.target.closest('button');if(!b)return;const m=S.meds.find(x=>x.id===b.dataset.id);if(!m)return;
  if(b.dataset.a==='edit'){medForm(m);$('mForm').scrollIntoView({behavior:'smooth'})}
+ if(b.dataset.a==='hist')perguntaHist(m);
  if(b.dataset.a==='del'){const o=await del('meds',m.id);if(o)toast('Medicamento removido. O histórico continua.',()=>put('meds',o))}
 });
+/* Histórico retroativo estimado */
+const dIn=ts=>{const d=new Date(ts),p=n=>String(n).padStart(2,'0');return d.getFullYear()+'-'+p(d.getMonth()+1)+'-'+p(d.getDate())};
+function perguntaHist(m){
+ const f=FQ(m),pronto=f==='int'?ivOf(m)>0:f==='sem'?(m.dias||[]).length>0:true;
+ if(!pronto)return;
+ ui.retro=m.id;$('retroNome').textContent=m.nome;$('retroBox').hidden=false;
+ $('retroDe').value='';$('retroAte').value=dIn(Date.now());retroInfo();
+ $('retroBox').scrollIntoView({behavior:'smooth',block:'center'});
+}
+function retroDatas(){
+ const m=S.meds.find(x=>x.id===ui.retro);if(!m)return null;
+ const de=$('retroDe').value,ate=$('retroAte').value;
+ if(!de)return null;
+ const t0=new Date(de+'T00:00:00').getTime(),t1=(ate?new Date(ate+'T23:59:59').getTime():Date.now());
+ if(!isFinite(t0)||t1<t0||t0>Date.now())return null;
+ let l;
+ if(FQ(m)==='int'){const iv=ivOf(m);if(!(iv>0))return null;l=[];let t=okHM(m.hora)&&m.intU==='d'?atHM(t0,m.hora):t0;for(let i=0;i<2000&&t<=Math.min(t1,Date.now());i++){l.push(t);t+=iv}}
+ else l=slots(m,t0,Math.min(t1,Date.now()),2000);
+ return{m,l};
+}
+function retroInfo(){
+ const d=retroDatas();
+ $('retroInfo').textContent=!d?'Escolha a data em que começou.':d.l.length?d.l.length+' aplicação(ões) estimada(s) entre '+fmtD(d.l[0])+' e '+fmtD(d.l[d.l.length-1])+'.':'Nenhuma data no período.';
+}
+['retroDe','retroAte'].forEach(i=>$(i).addEventListener('input',retroInfo));
+$('retroNo').addEventListener('click',()=>{ui.retro=null;$('retroBox').hidden=true});
+$('retroF').addEventListener('submit',async e=>{
+ e.preventDefault();
+ const d=retroDatas();
+ if(!d||!d.l.length){toast('Confira as datas.');return}
+ if(d.l.length>800){toast('São '+d.l.length+' aplicações, demais para preencher. Escolha um período menor.');return}
+ const base=daMed(d.m),ja=new Set(S.entries.filter(x=>x.medId===d.m.id).map(x=>Math.round(x.ts/6e4)));
+ const novas=d.l.filter(t=>!ja.has(Math.round(t/6e4))).map(t=>novaAplic(d.m,{...base,ts:t,est:true,obs:''}));
+ if(!novas.length){toast('Essas aplicações já estão no histórico.');return}
+ ui.retro=null;$('retroBox').hidden=true;
+ await putMany('entries',novas);
+ toast(novas.length+' aplicação(ões) estimada(s) adicionada(s) ao histórico.');
+});
+$('cfgReac').addEventListener('change',()=>{const v=num($('cfgReac').value);if(v>=0)put('cfg',{...S.cfg,id:'cfg',kind:'cfg',reacDias:v})});
 $('cfgDias').addEventListener('change',()=>{const v=num($('cfgDias').value);if(v>=0)put('cfg',{...S.cfg,id:'cfg',kind:'cfg',minDias:v})});
 
 /* ---------- Agenda ---------- */
@@ -802,6 +1086,7 @@ $('pList').addEventListener('click',async e=>{
   for(const x of S.entries.filter(own))await del('entries',x.id);
   for(const x of S.meds.filter(own))await del('meds',x.id);
   for(const x of S.pesos.filter(x=>x.perfil===p.id))await del('pesos',x.id);
+  for(const x of S.exames.filter(x=>x.perfil===p.id))await del('exames',x.id);
   await del('perfis',p.id);
   if(ui.perfil===p.id){ui.perfil=null;LS.set('ap.perfilAtual',null)}
   toast('Usuário '+p.nome+' apagado.');render();
@@ -880,7 +1165,34 @@ function migraPeso(pf){
  if(!S.pesos.some(x=>x.id===id)){let t=parseInt(pf.id.slice(1),36);if(!(t>1.6e12&&t<=Date.now()))t=Date.now();put('pesos',{id,kind:'peso',perfil:pf.id,ts:t,kg:pf.peso,origem:'cadastro'})}
  put('perfis',{...pf,w0:true});ui.mig=0;
 }
+const IMCF=[[18.5,'abaixo do peso'],[25,'peso normal'],[30,'sobrepeso'],[35,'obesidade grau 1'],[40,'obesidade grau 2']];
+const imcTxt=v=>(IMCF.find(x=>v<x[0])||[0,'obesidade grau 3'])[1];
+function renderMeta(){
+ const pf=P();if(!pf)return;
+ if(document.activeElement!==$('wMeta'))$('wMeta').value=pf.meta??'';
+ if(document.activeElement!==$('wAlt'))$('wAlt').value=pf.alt??'';
+ const w=W(),l=w[w.length-1],kg=l?l.kg:num(pf.peso),alt=num(pf.alt),meta=num(pf.meta);
+ let h='';
+ if(kg>0&&alt>0){const im=kg/Math.pow(alt/100,2);h+='<div><b>IMC '+fmtN(im,1)+'</b> · '+imcTxt(im)+' <span class="mute">(com '+fmtN(kg,1)+' kg e '+fmtN(alt,0)+' cm)</span></div>'}
+ if(kg>0&&meta>0){
+  const ini=w.length?w[0].kg:kg,falta=kg-meta,tot=ini-meta;
+  const pct=tot!==0?Math.max(0,Math.min(100,(ini-kg)/tot*100)):(Math.abs(falta)<.05?100:0);
+  h+='<div style="margin-top:8px"><div class="bar2"><i style="width:'+fmtN(pct,0)+'%"></i></div>'+
+   '<div style="margin-top:6px">Meta de '+fmtN(meta,1)+' kg · '+(Math.abs(falta)<.05?'<b>meta alcançada</b>':'faltam <b>'+fmtN(Math.abs(falta),1)+' kg</b> para '+(falta>0?'descer':'subir'))+
+   (tot!==0?' · '+fmtN(pct,0)+'% do caminho desde '+fmtN(ini,1)+' kg':'')+'</div></div>';
+ }
+ h+='<p class="small mute" style="margin:8px 0 0">O IMC é só informativo e usa as faixas gerais para adultos. A meta de peso é sua: combine com seu médico ou nutricionista.</p>';
+ $('wMetaOut').innerHTML=h;
+}
+$('wMetaF').addEventListener('submit',e=>{
+ e.preventDefault();const pf=P();if(!pf)return;
+ const meta=$('wMeta').value===''?null:num($('wMeta').value),alt=$('wAlt').value===''?null:num($('wAlt').value);
+ if(meta!=null&&!(meta>=20&&meta<=400)){toast('Meta fora do esperado.');return}
+ if(alt!=null&&!(alt>=50&&alt<=250)){toast('Altura fora do esperado.');return}
+ put('perfis',{...pf,meta,alt});toast('Meta e altura salvas.');
+});
 function renderPeso(){
+ renderMeta();
  const w=W(),f=w[0],l=w[w.length-1];
  $('fPeso').placeholder=l?'último: '+fmtN(l.kg,1):'opcional';
  if(!w.length){
@@ -947,6 +1259,79 @@ $('wList').addEventListener('click',async e=>{
  else{const en=S.entries.find(x=>x.id===id);if(!en)return;const c={...en};delete c.peso;put('entries',c);syncPeso();toast('Peso removido da aplicação (a aplicação continua).',()=>{put('entries',en);syncPeso()})}
 });
 
+/* ---------- Hoje: o que falta registrar e registro em um toque ---------- */
+function doseHoje(m){
+ const h0=new Date();h0.setHours(0,0,0,0);const a=h0.getTime(),b=a+DAY;
+ const feitas=S.entries.filter(x=>x.medId===m.id&&!x.est&&x.ts>=a&&x.ts<b).sort((x,y)=>x.ts-y.ts);
+ let prev=[];
+ if(FQ(m)==='int'){const n=nextFor(m);if(n.ts&&n.ts>=a&&n.ts<b)prev=[n.ts];}
+ else prev=slots(m,a,b-1,8);
+ return{prev,feitas,falta:Math.max(0,prev.length-feitas.length)};
+}
+function renderHoje(){
+ const box=$('hoje'),ms=M();
+ if(!ms.length){box.hidden=true;return}
+ box.hidden=false;
+ const now=Date.now(),l=ms.map(m=>({m,d:doseHoje(m)})).filter(x=>x.d.prev.length||x.d.feitas.length);
+ const falta=l.reduce((s,x)=>s+x.d.falta,0),total=l.reduce((s,x)=>s+Math.max(x.d.prev.length,x.d.feitas.length),0);
+ let h='<h3>Hoje'+(total?' <span class="tag">'+(total-falta)+' de '+total+'</span>':'')+'</h3>';
+ if(!l.length)h+='<p class="small mute" style="margin:0">Nada marcado para hoje. A agenda mostra as próximas datas.</p>';
+ h+=l.map(({m,d})=>{
+  const pend=d.prev[d.feitas.length],atras=pend&&pend<now;
+  const quick=ui.quick===m.id;
+  return '<div class="hi"><div><b>'+esc(m.nome)+'</b>'+(d.falta?'':' <span class="ok">✓ feito</span>')+
+   '<br><span class="small'+(atras?' due':'')+'">'+(d.falta?(pend?(atras?'Estava para '+horaBR(pend):'Às '+horaBR(pend)):'Pendente'):'Registrado às '+horaBR(d.feitas[d.feitas.length-1].ts))+
+   (d.prev.length>1?' · '+d.feitas.length+' de '+d.prev.length+' hoje':'')+'</span></div>'+
+   (d.falta?'<button type="button" class="pri" data-hj="'+esc(m.id)+'">Registrar</button>':'<button type="button" class="ghost" data-hj="'+esc(m.id)+'">Mais uma</button>')+
+   (quick?quickHTML(m):'')+'</div>';
+ }).join('');
+ box.innerHTML=h;
+}
+function quickHTML(m){
+ const d=daMed(m),sg=suggest(d.via),r=calc(d.dose,d.doseU,d.conc,d.concU,d.ser,d.po);
+ if(!(d.dose>0)||!r||r.need||!isFinite(r.vol))return'<div class="quick"><span class="small">Falta a dose usual ou a concentração no cadastro deste medicamento para registrar em um toque.</span><div class="btns"><button type="button" class="ghost" data-qx="1">Fechar</button><button type="button" class="pri" data-qf="'+esc(m.id)+'">Abrir formulário</button></div></div>';
+ return '<div class="quick"><div class="small"><b>'+fmtN(d.dose,3)+' '+UN[d.doseU]+'</b> · '+esc(rdTxt(r.vol,d.ser))+' · '+VIA[d.via]+'<br>Região sugerida: <b>'+esc(sg?sg.n:'escolha no formulário')+'</b></div>'+
+ '<div class="btns"><button type="button" class="pri" data-qs="'+esc(m.id)+'"'+(sg?'':' disabled')+'>Confirmar agora</button><button type="button" class="ghost" data-qf="'+esc(m.id)+'">Mudar algo</button><button type="button" class="ghost" data-qx="1">Fechar</button></div></div>';
+}
+$('hoje').addEventListener('click',e=>{
+ const b=e.target.closest('button');if(!b)return;
+ if(b.dataset.hj){ui.quick=ui.quick===b.dataset.hj?null:b.dataset.hj;renderHoje();return}
+ if(b.dataset.qx){ui.quick=null;renderHoje();return}
+ if(b.dataset.qf){ui.quick=null;goReg(b.dataset.qf);return}
+ if(b.dataset.qs){
+  const m=M().find(x=>x.id===b.dataset.qs);if(!m)return;
+  const d=daMed(m),sg=suggest(d.via);if(!sg)return;
+  put('entries',novaAplic(m,{...d,ts:Date.now(),regiao:sg.id}));
+  if(m.prox&&m.prox<=Date.now()+HOUR)put('meds',{...m,prox:null});
+  ui.quick=null;
+  const n=nextFor(m);toast('Registrado: '+m.nome+' em '+sg.n+'.'+(n.ts?' Próxima: '+fmt(n.ts)+'.':''));
+ }
+});
+/* ---------- Exames periódicos ---------- */
+const exProx=x=>x.ult?new Date(x.ult+'T08:00:00').getTime()+(x.meses||0)*30.44*DAY:null;
+function renderEx(){
+ const l=S.exames.filter(mine).sort((a,b)=>(exProx(a)||Infinity)-(exProx(b)||Infinity));
+ $('exList').innerHTML=l.length?l.map(x=>{
+  const p=exProx(x),d=p?p-Date.now():null;
+  return '<div class="item"><div><b>'+esc(x.nome)+'</b><br><span class="small'+(d!=null&&d<0?' due':'')+'">'+
+  (p?(d<0?'Atrasado '+dur(d):'Em '+dur(d))+' · '+fmtD(p):'Sem data do último exame')+' · a cada '+x.meses+' mês(es)'+
+  (x.ult?' · último '+fmtD(new Date(x.ult+'T08:00:00').getTime()):'')+'</span></div>'+
+  '<div class="btns"><button type="button" class="ghost" data-exf="'+esc(x.id)+'">Fiz hoje</button><button type="button" class="del" data-exd="'+esc(x.id)+'">Remover</button></div></div>';
+ }).join(''):'<div class="empty">Nenhum exame cadastrado.</div>';
+}
+$('exForm').addEventListener('submit',e=>{
+ e.preventDefault();
+ const nome=$('exNome').value.trim(),meses=num($('exMeses').value);
+ if(!nome||!(meses>0)){toast('Informe o exame e de quantos em quantos meses.');return}
+ put('exames',{id:'x'+Date.now().toString(36),kind:'exame',perfil:ui.perfil,nome,meses:Math.round(meses),ult:$('exUlt').value||null});
+ $('exNome').value='';$('exMeses').value='';$('exUlt').value='';toast('Exame adicionado.');
+});
+$('exList').addEventListener('click',async e=>{
+ const b=e.target.closest('button');if(!b)return;
+ if(b.dataset.exf){const x=S.exames.find(y=>y.id===b.dataset.exf);if(x)put('exames',{...x,ult:dIn(Date.now())})}
+ if(b.dataset.exd){const o=await del('exames',b.dataset.exd);if(o)toast('Exame removido.',()=>put('exames',o))}
+});
+
 /* ---------- Render ---------- */
 function render(){
  const now=Date.now(),pf=P();
@@ -975,21 +1360,23 @@ function render(){
   const d=first.n.ts-now;
   $('hTitle').textContent='Próxima: '+first.m.nome;
   $('hWhen').textContent=d<0?'Atrasada há '+dur(d):'Em '+dur(d);
-  $('hSub').textContent=fmt(first.n.ts)+(first.n.manual?' · horário marcado':' · pelo intervalo')+(first.n.last?' · última: '+fmt(first.n.last.ts):'');
+  $('hSub').textContent=fmt(first.n.ts)+(first.n.manual?' · horário marcado':' · pela frequência')+(first.n.last?' · última: '+fmt(first.n.last.ts):'');
  }
  const sm=first?first.m:curMed();const sv=sm?sm.via:curVia();const s2=sm?suggest(sv):sg;
  $('hSug').innerHTML=s2?'<span class="pill">Região sugerida · '+VIA[sv].toLowerCase()+'</span><b>'+esc(s2.n)+'</b>':'';
  // alerta
  const due=sched.find(x=>x.n.ts-now<=15*6e4);
- $('alert').classList.toggle('on',!!due);
- if(due){$('alertTxt').textContent=(due.n.ts<=now?'Hora da aplicação de ':'Daqui a pouco: ')+due.m.nome+' ('+fmt(due.n.ts)+')';$('alertGo').dataset.id=due.m.id}
+ const baixo=M().map(m=>({m,s:estoque(m)})).find(x=>x.s&&x.s.baixo);
+ $('alert').classList.toggle('on',!!(due||baixo));
+ if(due){$('alertTxt').textContent=(due.n.ts<=now?'Hora da aplicação de ':'Daqui a pouco: ')+due.m.nome+' ('+fmt(due.n.ts)+')';$('alertGo').dataset.id=due.m.id;$('alertGo').hidden=false}
+ else if(baixo){$('alertTxt').textContent='Estoque de '+baixo.m.nome+' acabando: resta(m) ~'+baixo.s.apps+' aplicação(ões)'+(baixo.s.ate?', até '+fmtD(baixo.s.ate):'')+'.';$('alertGo').hidden=true}
  document.title=(due&&due.n.ts<=now?'(!) ':'')+'Vialy';
  // agenda
  $('agList').innerHTML=hasMed?M().map(m=>{
   const n=nextFor(m),d=n.ts?n.ts-now:null;
-  return '<div class="ag"><div style="display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap"><b style="font-size:18px">'+esc(m.nome)+'</b><span class="tag">'+VIA[m.via]+(m.intVal?' · a cada '+fmtN(m.intVal)+' '+(m.intU==='d'?'dia(s)':'h'):'')+'</span></div>'+
+  return '<div class="ag"><div style="display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap"><b style="font-size:18px">'+esc(m.nome)+'</b><span class="tag">'+VIA[m.via]+(freqTxt(m)?' · '+freqTxt(m):'')+'</span></div>'+
   '<div class="big'+(d!=null&&d<0?' due':'')+'">'+(n.ts?(d<0?'Atrasada '+dur(d):'Em '+dur(d)):'Sem horário')+'</div>'+
-  '<div class="small">'+(n.ts?esc(fmt(n.ts))+(n.manual?' (marcado à mão)':' (pelo intervalo)'):'Registre uma aplicação ou marque o horário')+(n.last?' · última '+esc(fmt(n.last.ts))+' em '+esc((RB[n.last.regiao]||{}).n||n.last.regiao):'')+'</div>'+
+  '<div class="small">'+(n.ts?esc(fmt(n.ts))+(n.manual?' (marcado à mão)':' (pela frequência)'):'Registre uma aplicação ou marque o horário')+(n.last?' · última '+esc(fmt(n.last.ts))+' em '+esc((RB[n.last.regiao]||{}).n||n.last.regiao):'')+'</div>'+
   '<div class="row" style="align-items:end"><label>Marcar horário<input type="datetime-local" id="nx-'+esc(m.id)+'" value="'+(n.ts?toLocalInput(n.ts):'')+'"></label>'+
   '<div style="display:flex;gap:8px;flex-wrap:wrap"><button type="button" class="ghost" data-a="set" data-id="'+esc(m.id)+'">Marcar</button>'+(m.prox?'<button type="button" class="ghost" data-a="auto" data-id="'+esc(m.id)+'">Voltar ao intervalo</button>':'')+'<button type="button" class="pri" data-a="go" data-id="'+esc(m.id)+'">Registrar</button></div></div></div>';
  }).join(''):'<div class="empty">A agenda aparece depois que você cadastra um medicamento com o intervalo entre doses.</div>';
@@ -1000,17 +1387,20 @@ function render(){
   const m=S.meds.find(x=>x.id===k),nome=m?m.nome:l[0].medNome,mais=ui.histMais[k],vis=mais?l:l.slice(0,8);
   return '<div class="hg"><div class="hgh"><h3 style="margin:0">'+esc(nome)+'</h3><span class="small">'+l.length+' aplicação(ões) · última '+esc(fmt(l[0].ts))+'</span></div>'+
   vis.map(e=>{const r=RB[e.regiao];
-   const info=[fmtN(e.dose)+' '+(UN[e.doseU]||''),e.ml!=null?rdTxt(e.ml,e.ser):'',e.ml!=null&&SY[serId(e.ser)].sc==='ui'?fmtN(e.ml,3)+' mL':'',e.prep==='po'&&e.vial&&e.dil?'frasco '+fmtN(e.vial,3)+' mg + '+fmtN(e.dil,3)+' mL':'',e.conc?'ampola '+fmtN(e.conc,3)+' '+(UN[e.concU]||'')+'/mL':'',e.peso?'peso '+fmtN(e.peso,1)+' kg':'',e.obs||''].filter(Boolean);
-   return '<div class="item"><div><b>'+esc(r?r.n:e.regiao)+'</b> <span class="tag">'+(VIA[e.via]||'')+'</span><br><span class="small"><b>'+esc(fmt(e.ts))+'</b> · '+info.map(esc).join(' · ')+'</span></div>'+
+   const info=[fmtN(e.dose)+' '+(UN[e.doseU]||''),e.ml!=null?rdTxt(e.ml,e.ser):'',e.ml!=null&&SY[serId(e.ser)].sc==='ui'?fmtN(e.ml,3)+' mL':'',e.prep==='po'&&e.vial&&e.dil?'frasco '+fmtN(e.vial,3)+' mg + '+fmtN(e.dil,3)+' mL':'',e.conc?'ampola '+fmtN(e.conc,3)+' '+(UN[e.concU]||'')+'/mL':'',e.peso?'peso '+fmtN(e.peso,1)+' kg':'',e.reac&&(e.reac.tipos||[]).length?'reação: '+e.reac.tipos.join(', '):'',e.obs||''].filter(Boolean);
+   return '<div class="item"><div><b>'+esc(r?r.n:(e.regiao||(e.est?'Aplicação estimada':'Sem região')))+'</b> <span class="tag">'+(VIA[e.via]||'')+'</span>'+(e.est?' <span class="tag">estimada</span>':'')+(e.reac&&(e.reac.tipos||[]).length?' <span class="tag" style="background:#b23a22;color:#fff">reação</span>':'')+'<br><span class="small"><b>'+esc(fmt(e.ts))+'</b> · '+info.map(esc).join(' · ')+'</span></div>'+
    '<button type="button" class="del" data-del="'+esc(e.id)+'" aria-label="Apagar aplicação de '+esc(fmt(e.ts))+'">Apagar</button></div>'}).join('')+
   (l.length>vis.length?'<button type="button" class="ghost" data-mais="'+esc(k)+'" style="margin-top:10px">Ver mais '+(l.length-vis.length)+'</button>':'')+'</div>';
  }).join(''):'<div class="empty">Nenhuma aplicação registrada ainda.</div>';
  $('more').hidden=true;
  // lista de remédios
- $('medList').innerHTML=hasMed?M().map(m=>'<div class="item"><div><b>'+esc(m.nome)+'</b><br><span class="small">'+VIA[m.via]+(m.prep==='po'&&m.vial&&m.dil?' · frasco '+fmtN(m.vial,3)+' mg + '+fmtN(m.dil,3)+' mL':'')+(m.conc?' · '+fmtN(m.conc,3)+' '+UN[m.concU]+'/mL':'')+(m.dose?' · dose '+fmtN(m.dose)+' '+UN[m.doseU]:'')+' · seringa '+SY[serId(m.ser)].n+'</span></div><div><button type="button" class="ghost" data-a="edit" data-id="'+esc(m.id)+'">Editar</button> <button type="button" class="del" data-a="del" data-id="'+esc(m.id)+'">Remover</button></div></div>').join(''):'<div class="empty">Use um dos modelos ao lado para começar.</div>';
+ $('medList').innerHTML=hasMed?M().map(m=>'<div class="item"><div><b>'+esc(m.nome)+'</b><br><span class="small">'+VIA[m.via]+(m.prep==='po'&&m.vial&&m.dil?' · frasco '+fmtN(m.vial,3)+' mg + '+fmtN(m.dil,3)+' mL':'')+(m.conc?' · '+fmtN(m.conc,3)+' '+UN[m.concU]+'/mL':'')+(m.dose?' · dose '+fmtN(m.dose)+' '+UN[m.doseU]:'')+' · seringa '+SY[serId(m.ser)].n+(freqTxt(m)?'<br>'+esc(freqTxt(m)):'')+(estTxt(m)?'<br><b'+(estoque(m)&&estoque(m).baixo?' class="warn"':'')+'>'+esc(estTxt(m))+'</b>':'')+'</span></div><div><button type="button" class="ghost" data-a="hist" data-id="'+esc(m.id)+'">Histórico antigo</button> <button type="button" class="ghost" data-a="edit" data-id="'+esc(m.id)+'">Editar</button> <button type="button" class="del" data-a="del" data-id="'+esc(m.id)+'">Remover</button></div></div>').join(''):'<div class="empty">Use um dos modelos ao lado para começar.</div>';
  if(document.activeElement!==$('cfgDias'))$('cfgDias').value=S.cfg.minDias??7;
+ if(document.activeElement!==$('cfgReac'))$('cfgReac').value=reacDias();
  renderCalc();
  renderPeso();
+ renderHoje();
+ renderEx();
  {const l=E().sort((a,b)=>b.ts-a.ts)[0];$('hUlt').textContent=l?l.medNome+' · '+((RB[l.regiao]||{}).n||l.regiao)+' · '+fmt(l.ts):'Nenhuma ainda'}
  showTab();
 }
@@ -1034,15 +1424,15 @@ function linhasHist(){
  return E().sort((a,b)=>a.ts-b.ts).map(e=>{const r=RB[e.regiao],s=e.ml!=null?SY[serId(e.ser)]:null;return{
   med:nomeMed(e),data:dataBR(e.ts),hora:horaBR(e.ts),via:VIA[e.via]||'',reg:r?r.n:(e.regiao||''),
   dose:e.dose,doseU:UN[e.doseU]||'',ml:e.ml,esc:s?(s.sc==='ui'?fmtN(e.ml*100,1)+' UI':fmtN(e.ml,2)+' mL'):'',ser:s?s.n:'',
-  conc:e.conc?fmtN(e.conc,3)+' '+(UN[e.concU]||'')+'/mL':'',vial:e.prep==='po'&&e.vial?e.vial:null,dil:e.prep==='po'&&e.dil?e.dil:null,peso:e.peso||null,obs:e.obs||''}});
+  conc:e.conc?fmtN(e.conc,3)+' '+(UN[e.concU]||'')+'/mL':'',vial:e.prep==='po'&&e.vial?e.vial:null,dil:e.prep==='po'&&e.dil?e.dil:null,peso:e.peso||null,reac:e.reac&&(e.reac.tipos||[]).length?e.reac.tipos.join(', '):'',est:!!e.est,obs:e.obs||''}});
 }
 $('csvBtn').addEventListener('click',()=>{
  const pf=P();if(!pf)return;const L=linhasHist();
  if(!L.length){toast('Ainda não há aplicações para exportar.');return}
  const n=v=>v==null||v===''?'':String(v).replace('.',',');
  const q=v=>{v=String(v??'');if(/^[=+\-@\t\r]/.test(v))v="'"+v;return /[";\n\r]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v};
- const head=['Usuário','Medicamento','Data','Hora','Via','Região','Dose','Unidade da dose','Volume (mL)','Na seringa','Seringa','Concentração','Frasco (mg)','Diluente (mL)','Peso do dia (kg)','Observação'];
- const rows=L.map(x=>[pf.nome,x.med,x.data,x.hora,x.via,x.reg,n(x.dose),x.doseU,x.ml!=null?n(Math.round(x.ml*1000)/1000):'',x.esc,x.ser,x.conc,n(x.vial),n(x.dil),n(x.peso),x.obs]);
+ const head=['Usuário','Medicamento','Data','Hora','Via','Região','Dose','Unidade da dose','Volume (mL)','Na seringa','Seringa','Concentração','Frasco (mg)','Diluente (mL)','Peso do dia (kg)','Reação no local','Estimada','Observação'];
+ const rows=L.map(x=>[pf.nome,x.med,x.data,x.hora,x.via,x.reg,n(x.dose),x.doseU,x.ml!=null?n(Math.round(x.ml*1000)/1000):'',x.esc,x.ser,x.conc,n(x.vial),n(x.dil),n(x.peso),x.reac,x.est?'sim':'',x.obs]);
  const csv='\ufeff'+[head,...rows].map(r=>r.map(q).join(';')).join('\r\n')+'\r\n';
  baixar('vialy-'+slug(pf.nome)+'-'+hoje()+'.csv',csv);
 });
@@ -1076,11 +1466,11 @@ $('pdfBtn').addEventListener('click',async()=>{
    if(y>250){doc.addPage();y=18}
    doc.setFont('helvetica','bold');doc.setFontSize(13);doc.text(lat(med),14,y);
    doc.setFont('helvetica','normal');doc.setFontSize(9);
-   const sub=[l.length+' aplicação(ões)','de '+l[0].data+' a '+l[l.length-1].data,m&&m.intVal?'intervalo: a cada '+fmtN(m.intVal)+' '+(m.intU==='d'?'dia(s)':'h'):''].filter(Boolean).join(' · ');
+   const sub=[l.length+' aplicação(ões)'+(l.some(x=>x.est)?' ('+l.filter(x=>x.est).length+' estimada(s))':''),'de '+l[0].data+' a '+l[l.length-1].data,m&&freqTxt(m)?'frequência: '+freqTxt(m):'',m?estTxt(m):''].filter(Boolean).join(' · ');
    doc.text(lat(sub),14,y+5);
-   y=tbl({...st,startY:y+8,head:[['Data','Hora','Região','Via','Dose','Na seringa','Concentração / frasco','Peso','Obs.']],
-    body:l.slice().reverse().map(x=>[x.data,x.hora,x.reg,x.via,fmtN(x.dose,3)+' '+x.doseU,x.esc?x.esc+' (seringa '+x.ser.split(' · ')[0]+')':'',x.vial&&x.dil?fmtN(x.vial,3)+' mg + '+fmtN(x.dil,3)+' mL':x.conc,x.peso?fmtN(x.peso,1)+' kg':'',x.obs].map(lat)),
-    columnStyles:{2:{cellWidth:34},8:{cellWidth:28}}})+10;
+   y=tbl({...st,startY:y+8,head:[['Data','Hora','Região','Via','Dose','Na seringa','Concentração / frasco','Peso','Reação','Obs.']],
+    body:l.slice().reverse().map(x=>[x.data,x.hora,x.reg+(x.est?' (estimada)':''),x.via,fmtN(x.dose,3)+' '+x.doseU,x.esc?x.esc+' (seringa '+x.ser.split(' · ')[0]+')':'',x.vial&&x.dil?fmtN(x.vial,3)+' mg + '+fmtN(x.dil,3)+' mL':x.conc,x.peso?fmtN(x.peso,1)+' kg':'',x.reac,x.obs].map(lat)),
+    columnStyles:{2:{cellWidth:30},8:{cellWidth:22},9:{cellWidth:24}}})+10;
   }
   const w=W();
   if(w.length){
@@ -1091,6 +1481,12 @@ $('pdfBtn').addEventListener('click',async()=>{
    doc.text(lat(w.length+' pesagem(ns) · '+fmtN(f.kg,1)+' kg em '+fmtD(f.ts)+' para '+fmtN(l.kg,1)+' kg em '+fmtD(l.ts)+' ('+sinal(l.kg-f.kg)+')'),14,y+5);
    y=tbl({...st,startY:y+8,head:[['Data','Peso','Origem']],body:w.slice().reverse().map(x=>[fmt(x.ts),fmtN(x.kg,1)+' kg',x.src].map(lat)),tableWidth:120})+10;
   }
+  const ex=S.exames.filter(mine);
+  if(ex.length){
+   if(y>250){doc.addPage();y=18}
+   doc.setFont('helvetica','bold');doc.setFontSize(13);doc.text('Exames periódicos',14,y);
+   y=tbl({...st,startY:y+5,head:[['Exame','A cada','Último','Próximo']],body:ex.map(x=>{const pr=exProx(x);return[x.nome,x.meses+' mês(es)',x.ult?fmtD(new Date(x.ult+'T08:00:00').getTime()):'-',pr?fmtD(pr):'-'].map(lat)}),tableWidth:140})+10;
+  }
   const n=doc.getNumberOfPages();
   for(let i=1;i<=n;i++){doc.setPage(i);doc.setFontSize(7.5);doc.setTextColor(74,90,120);
    doc.text(lat('Registro pessoal feito no Vialy. Não substitui a prescrição nem a orientação do profissional de saúde.'),14,290);
@@ -1100,10 +1496,12 @@ $('pdfBtn').addEventListener('click',async()=>{
  finally{b.disabled=false;b.textContent=old}
 });
 /* Lembretes para a agenda do celular (.ics) */
-function proximas(m,ate){
- const n=nextFor(m),now=Date.now(),iv=num(m.intVal)*(m.intU==='d'?DAY:HOUR),out=[];
+function proximas(m,ate,max){
+ const n=nextFor(m),lim=max||120,out=[];
  if(!n.ts)return out;
- for(let t=n.ts,k=0;t<=ate&&k<400;k++){if(t>=now-HOUR)out.push(t);if(!(iv>0))break;t+=iv;if(out.length>=120)break}
+ if(FQ(m)!=='int')return slots(m,n.ts,ate,lim);
+ const iv=ivOf(m);
+ for(let t=n.ts,k=0;t<=ate&&k<2000&&out.length<lim;k++){out.push(t);if(!(iv>0))break;t+=iv}
  return out;
 }
 $('icsBtn').addEventListener('click',()=>{
@@ -1163,8 +1561,7 @@ function avisaPc(){
  for(const pf of S.perfis){
   const ms=S.meds.filter(m=>m.perfil?m.perfil===pf.id:pf.id===S.cfg.perfilPadrao);
   for(const m of ms){
-   const l=S.entries.filter(e=>e.medId===m.id).sort((a,b)=>b.ts-a.ts)[0];
-   let ts=null;if(m.prox&&(!l||m.prox>l.ts))ts=m.prox;else{const iv=num(m.intVal)*(m.intU==='d'?DAY:HOUR);if(l&&iv>0)ts=l.ts+iv}
+   const ts=nextFor(m).ts;
    if(!ts)continue;
    for(const [k,at,txt] of [['a',ts-15*6e4,'Daqui a 15 minutos: '+m.nome+' de '+pf.nome+'.'],['h',ts,'Hora da aplicação: '+m.nome+' de '+pf.nome+'.']]){
     const id=m.id+'-'+ts+'-'+k;
@@ -1177,7 +1574,7 @@ function avisaPc(){
 document.addEventListener('visibilitychange',()=>{if(!document.hidden){render();avisaPc()}});
 /* Cópia de segurança (todos os usuários deste aparelho) */
 $('bkBtn').addEventListener('click',()=>{
- const d={app:'Vialy',versao:1,em:new Date().toISOString(),perfis:S.perfis,meds:S.meds,entries:S.entries,pesos:S.pesos,cfg:S.cfg};
+ const d={app:'Vialy',versao:2,em:new Date().toISOString(),perfis:S.perfis,meds:S.meds,entries:S.entries,pesos:S.pesos,exames:S.exames,cfg:S.cfg};
  baixar('vialy-backup-'+hoje()+'.json',JSON.stringify(d));
 });
 document.addEventListener('click',e=>{if(e.target.closest('[data-restore]')){$('bkFile').value='';$('bkFile').click()}});
@@ -1186,7 +1583,7 @@ $('bkFile').addEventListener('change',async()=>{
  let d;try{d=JSON.parse(await f.text())}catch(e){toast('Esse arquivo não é um backup do Vialy.');return}
  if(!d||d.app!=='Vialy'||!Array.isArray(d.perfis)){toast('Esse arquivo não é um backup do Vialy.');return}
  const junta=(a,b)=>{const m=new Map(a.map(x=>[x.id,x]));(Array.isArray(b)?b:[]).forEach(x=>{if(x&&typeof x.id==='string')m.set(x.id,x)});return[...m.values()]};
- S.perfis=junta(S.perfis,d.perfis);S.meds=junta(S.meds,d.meds);S.entries=junta(S.entries,d.entries);S.pesos=junta(S.pesos,d.pesos);
+ S.perfis=junta(S.perfis,d.perfis);S.meds=junta(S.meds,d.meds);S.entries=junta(S.entries,d.entries);S.pesos=junta(S.pesos,d.pesos);S.exames=junta(S.exames,d.exames);
  if(d.cfg&&typeof d.cfg==='object'&&(!S.cfg.perfilPadrao||!S.perfis.some(p=>p.id===S.cfg.perfilPadrao)))S.cfg={...S.cfg,...d.cfg,id:'cfg',kind:'cfg'};
  saveLocal();render();toast('Backup restaurado: '+d.perfis.length+' usuário(s).');
 });
