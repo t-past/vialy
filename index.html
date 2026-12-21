@@ -41,8 +41,9 @@ p{margin:.3em 0 .8em}
 .sug b{font-size:20px}
 #top{padding-top:env(safe-area-inset-top,0px);position:sticky;top:0;z-index:6;background:var(--bg);border-bottom:1px solid var(--line);box-shadow:0 2px 10px rgba(20,34,74,.06)}
 .bar{display:flex;align-items:center;gap:6px;padding:6px max(5vw,10px) 6px max(3vw,8px)}
-#voltar{flex:none;min-height:40px;padding:6px 12px 6px 8px;background:transparent;border:1.5px solid var(--line);border-radius:99px;font-weight:700}
-#voltar[hidden]{display:none}
+#inicioBtn{flex:none;min-height:40px;padding:6px 12px 6px 9px;background:transparent;border:1.5px solid var(--line);border-radius:99px;font-weight:700;display:inline-flex;align-items:center;gap:5px}
+#inicioBtn svg{width:18px;height:18px;flex:none}
+#inicioBtn[aria-current=page]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
 [hidden]{display:none!important}
 .medFix{display:flex;gap:10px 14px;align-items:center;justify-content:space-between;flex-wrap:wrap;background:var(--field);border-radius:12px;padding:12px 14px}
 /* Ajustes de tela estreita: nada cortado */
@@ -52,7 +53,7 @@ input[type=datetime-local]{font-size:16px}
 @media(max-width:480px){#mForm .row:has(#mSer){grid-template-columns:minmax(0,1fr)}}
 select{text-overflow:ellipsis;padding-right:28px}
 nav.tabs{-webkit-mask-image:linear-gradient(90deg,transparent 0,#000 10px,#000 calc(100% - 24px),transparent);mask-image:linear-gradient(90deg,transparent 0,#000 10px,#000 calc(100% - 24px),transparent);padding-inline:6px}
-@media(max-width:480px){nav.tabs button{padding:6px 11px;font-size:15px}#voltar{padding:6px 10px 6px 6px;font-size:15px}.tag{white-space:normal}}
+@media(max-width:480px){nav.tabs button{padding:6px 11px;font-size:15px}#inicioBtn{padding:6px 10px 6px 8px;font-size:15px}.tag{white-space:normal}}
 input[readonly]{background:var(--field);color:var(--ink)}
 nav.tabs{display:flex;gap:4px;overflow-x:auto;scrollbar-width:none;flex:1}
 nav.tabs::-webkit-scrollbar{display:none}
@@ -215,9 +216,9 @@ legend{font-weight:800;padding:0 6px}
 <div id="top">
  <div id="alert" role="alert"><span id="alertTxt"></span><button type="button" id="alertGo">Registrar</button></div>
  <div class="bar">
-  <button type="button" id="voltar" hidden aria-label="Voltar para a tela anterior">‹ Voltar</button>
+  <button type="button" id="inicioBtn" aria-label="Ir para a tela inicial"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V20h5v-6h4v6h5V9.5"/></svg>Início</button>
   <nav class="tabs" id="tabs" aria-label="Seções">
-   <button type="button" data-tab="inicio">Início</button><button type="button" data-tab="registrar">Registrar</button><button type="button" data-tab="agenda">Agenda</button><button type="button" data-tab="exames">Exames</button><button type="button" data-tab="notif">Notificações</button><button type="button" data-tab="historico">Histórico</button><button type="button" data-tab="peso">Peso</button><button type="button" data-tab="remedios">Medicamentos</button><button type="button" data-tab="avisos">Avisos</button>
+   <button type="button" data-tab="registrar">Registrar</button><button type="button" data-tab="agenda">Agenda</button><button type="button" data-tab="exames">Exames</button><button type="button" data-tab="notif">Notificações</button><button type="button" data-tab="historico">Histórico</button><button type="button" data-tab="peso">Peso</button><button type="button" data-tab="remedios">Medicamentos</button><button type="button" data-tab="avisos">Avisos</button>
   </nav>
  </div>
 </div>
@@ -1123,7 +1124,7 @@ function showTab(dir){
  const nav=$('tabs');let cur=null;
  nav.querySelectorAll('button').forEach(b=>{const on=b.dataset.tab===ui.tab;if(on){b.setAttribute('aria-current','page');cur=b}else b.removeAttribute('aria-current')});
  if(cur&&(dir||!ui.tabScrolled)){const nr=nav.getBoundingClientRect(),cr=cur.getBoundingClientRect();nav.scrollTo({left:nav.scrollLeft+cr.left-nr.left-nr.width/2+cr.width/2,behavior:dir?'smooth':'auto'});ui.tabScrolled=1}
- $('voltar').hidden=!ui.stack.length;
+ if(ui.tab==='inicio')$('inicioBtn').setAttribute('aria-current','page');else $('inicioBtn').removeAttribute('aria-current');
  if(ui.tab==='peso')drawChart();
 }
 function go(t,back){
@@ -1136,7 +1137,7 @@ function go(t,back){
 }
 function voltar(){if(!ui.stack.length)return false;go(ui.stack.pop(),true);return true}
 $('tabs').addEventListener('click',e=>{const b=e.target.closest('button[data-tab]');if(b)go(b.dataset.tab)});
-$('voltar').addEventListener('click',voltar);
+$('inicioBtn').addEventListener('click',()=>go('inicio'));
 document.addEventListener('click',e=>{
  const g=e.target.closest('[data-go]');if(g){go(g.dataset.go);return}
  const a=e.target.closest('a[href^="#"]');if(a&&TABS.includes(a.getAttribute('href').slice(1))){e.preventDefault();go(a.getAttribute('href').slice(1))}
