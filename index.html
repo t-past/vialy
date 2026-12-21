@@ -41,8 +41,9 @@ p{margin:.3em 0 .8em}
 .sug b{font-size:20px}
 #top{padding-top:env(safe-area-inset-top,0px);position:sticky;top:0;z-index:6;background:var(--bg);border-bottom:1px solid var(--line);box-shadow:0 2px 10px rgba(20,34,74,.06)}
 .bar{display:flex;align-items:center;gap:6px;padding:6px max(5vw,10px) 6px max(3vw,8px)}
-#voltar{flex:none;min-height:40px;padding:6px 12px 6px 8px;background:transparent;border:1.5px solid var(--line);border-radius:99px;font-weight:700}
-#voltar[hidden]{display:none}
+#inicioBtn{flex:none;min-height:40px;padding:6px 12px 6px 9px;background:transparent;border:1.5px solid var(--line);border-radius:99px;font-weight:700;display:inline-flex;align-items:center;gap:5px}
+#inicioBtn svg{width:18px;height:18px;flex:none}
+#inicioBtn[aria-current=page]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
 [hidden]{display:none!important}
 .medFix{display:flex;gap:10px 14px;align-items:center;justify-content:space-between;flex-wrap:wrap;background:var(--field);border-radius:12px;padding:12px 14px}
 /* Ajustes de tela estreita: nada cortado */
@@ -52,7 +53,7 @@ input[type=datetime-local]{font-size:16px}
 @media(max-width:480px){#mForm .row:has(#mSer){grid-template-columns:minmax(0,1fr)}}
 select{text-overflow:ellipsis;padding-right:28px}
 nav.tabs{-webkit-mask-image:linear-gradient(90deg,transparent 0,#000 10px,#000 calc(100% - 24px),transparent);mask-image:linear-gradient(90deg,transparent 0,#000 10px,#000 calc(100% - 24px),transparent);padding-inline:6px}
-@media(max-width:480px){nav.tabs button{padding:6px 11px;font-size:15px}#voltar{padding:6px 10px 6px 6px;font-size:15px}.tag{white-space:normal}}
+@media(max-width:480px){nav.tabs button{padding:6px 11px;font-size:15px}#inicioBtn{padding:6px 10px 6px 8px;font-size:15px}.tag{white-space:normal}}
 input[readonly]{background:var(--field);color:var(--ink)}
 nav.tabs{display:flex;gap:4px;overflow-x:auto;scrollbar-width:none;flex:1}
 nav.tabs::-webkit-scrollbar{display:none}
@@ -215,9 +216,9 @@ legend{font-weight:800;padding:0 6px}
 <div id="top">
  <div id="alert" role="alert"><span id="alertTxt"></span><button type="button" id="alertGo">Registrar</button></div>
  <div class="bar">
-  <button type="button" id="voltar" hidden aria-label="Voltar para a tela anterior">‹ Voltar</button>
+  <button type="button" id="inicioBtn" aria-label="Ir para a tela inicial"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V20h5v-6h4v6h5V9.5"/></svg>Início</button>
   <nav class="tabs" id="tabs" aria-label="Seções">
-   <button type="button" data-tab="inicio">Início</button><button type="button" data-tab="registrar">Registrar</button><button type="button" data-tab="agenda">Agenda</button><button type="button" data-tab="exames">Exames</button><button type="button" data-tab="notif">Notificações</button><button type="button" data-tab="historico">Histórico</button><button type="button" data-tab="peso">Peso</button><button type="button" data-tab="remedios">Medicamentos</button><button type="button" data-tab="avisos">Avisos</button>
+   <button type="button" data-tab="agenda">Agenda</button><button type="button" data-tab="registrar">Registrar</button><button type="button" data-tab="remedios">Medicamentos</button><button type="button" data-tab="exames">Exames</button><button type="button" data-tab="peso">Peso</button><button type="button" data-tab="historico">Histórico</button><button type="button" data-tab="notif">Notificações</button><button type="button" data-tab="avisos">Avisos</button>
   </nav>
  </div>
 </div>
@@ -423,19 +424,6 @@ legend{font-weight:800;padding:0 6px}
  <div class="wrap grid2">
   <div>
    <h2>Medicamentos</h2>
-   <div class="box" id="retroBox" hidden style="margin-bottom:16px">
-    <h3 style="margin:0">Você já usava <span id="retroNome"></span> antes?</h3>
-    <p class="small" style="margin:0">O Vialy pode preencher o histórico passado pela frequência que você cadastrou, para acertar a contagem e a data da próxima dose.</p>
-    <form id="retroF" autocomplete="off" style="gap:12px">
-     <div class="row">
-      <label>Usa desde<input id="retroDe" type="date" required></label>
-      <label>Última aplicação<input id="retroAte" type="date"></label>
-     </div>
-     <p class="small" id="retroInfo" style="margin:0"></p>
-     <div class="btns"><button class="pri" type="submit">Preencher histórico</button><button type="button" class="ghost" id="retroNo">Agora não</button></div>
-    </form>
-    <p class="small mute" style="margin:0">As aplicações criadas ficam marcadas como <b>estimadas</b>: sem região, fora do rodízio e fora da conta do estoque.</p>
-   </div>
    <div class="list" id="medList"></div>
    <div style="margin-top:16px;display:grid;gap:8px">
     <label>Repetir a mesma região só depois de (dias)<input id="cfgDias" type="number" min="0" step="1" inputmode="numeric"></label>
@@ -446,7 +434,6 @@ legend{font-weight:800;padding:0 6px}
   </div>
   <form id="mForm" autocomplete="off" style="background:var(--bg);padding:16px;border-radius:14px">
    <h3 id="mTitle">Novo medicamento</h3>
-   <div style="display:flex;gap:8px;flex-wrap:wrap"><button type="button" class="ghost" id="preIns">Modelo: insulina U‑100</button><button type="button" class="ghost" id="preMg">Modelo: ampola em mg/mL</button><button type="button" class="ghost" id="prePo">Modelo: frasco em pó + diluente</button></div>
    <label>Nome<input id="mNome" type="text" maxlength="60" required></label>
    <div class="row">
     <label>Via<select id="mVia"><option value="sc">Subcutânea</option><option value="im">Intramuscular</option></select></label>
@@ -466,6 +453,16 @@ legend{font-weight:800;padding:0 6px}
     <label>Dose usual<select id="mDoseSel"></select><input id="mDose" type="number" inputmode="decimal" min="0" step="any"></label>
     <label>Unidade<select id="mDoseU"><option value="mg">mg</option><option value="mcg">mcg</option><option value="UI">UI</option><option value="ml">mL</option><option value="tr">UI na escala</option></select></label>
    </div>
+   <fieldset id="mHistFs">
+    <legend>Histórico anterior (opcional)</legend>
+    <p class="small mute" style="margin:0">Já usava antes do Vialy? Informe as datas. A última aplicação vira a referência para calcular a próxima.</p>
+    <div class="row">
+     <label>Usa desde<input id="mDesde" type="date"></label>
+     <label>Última aplicação<input id="mUlt" type="datetime-local"></label>
+    </div>
+    <p class="small" id="mHistInfo" style="margin:0"></p>
+    <p class="small mute" style="margin:0">As aplicações criadas ficam marcadas como <b>estimadas</b>: sem região, fora do rodízio e fora da conta do estoque.</p>
+   </fieldset>
    <fieldset>
     <legend>Quando aplica</legend>
     <div class="seg" role="radiogroup" aria-label="Frequência">
@@ -593,7 +590,7 @@ const rdTxt=(vol,id)=>{const s=SY[serId(id)];return s.sc==='ui'?fmtN(vol*100,1)+
 /* ---------- Estado e armazenamento ---------- */
 const LS={get(k,d){try{const v=JSON.parse(localStorage.getItem(k));return v??d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
 const S={exames:LS.get('ap.exames',[]),pesos:LS.get('ap.pesos',[]),meds:LS.get('ap.meds',[]),entries:LS.get('ap.entries',[]),perfis:LS.get('ap.perfis',[]),cfg:LS.get('ap.cfg',{id:'cfg',kind:'cfg',minDias:7})};
-const ui={tab:'inicio',stack:[],pos:{},region:null,quick:null,retro:null,editMed:null,histN:20,undo:null,perfil:LS.get('ap.perfilAtual',null),editPerfil:null,delPerfil:null};
+const ui={tab:'inicio',stack:[],pos:{},region:null,quick:null,editMed:null,histN:20,undo:null,perfil:LS.get('ap.perfilAtual',null),editPerfil:null,delPerfil:null};
 let db=null,uid=null,mode='local';ui.foto=null;ui.histMais={};
 const saveLocal=()=>{LS.set('ap.exames',S.exames);LS.set('ap.perfis',S.perfis);LS.set('ap.pesos',S.pesos);LS.set('ap.meds',S.meds);LS.set('ap.entries',S.entries);LS.set('ap.cfg',S.cfg)};
 const col=k=>k==='entries'?db.collection('data/users/'+uid):db.collection('data/users/'+uid+'/lists/meds');
@@ -917,7 +914,7 @@ $('mHoraAdd').addEventListener('click',()=>{horasUI([...horasSel(),'20:00']);mPr
 $('mHoras').addEventListener('click',e=>{const b=e.target.closest('button[data-h]');if(b){const l=horasSel();l.splice(+b.dataset.h,1);horasUI(l);mPrev()}});
 $('mHoras').addEventListener('input',mPrev);
 document.querySelectorAll('input[name=mFq]').forEach(i=>i.addEventListener('change',fqUI));
-['mInt','mIntU','mHora'].forEach(i=>$(i).addEventListener('input',()=>{fqUI()}));
+['mInt','mIntU','mHora','mDesde','mUlt'].forEach(i=>$(i).addEventListener('input',()=>{fqUI()}));
 function mRascunho(){
  const f=fqAtual();
  return{id:'tmp',nome:$('mNome').value||'Medicamento',via:$('mVia').value,fq:f,
@@ -926,10 +923,13 @@ function mRascunho(){
 }
 function mPrev(){
  const m=mRascunho(),agora=Date.now();let l=[];
- if(FQ(m)==='int'){const iv=ivOf(m);if(iv>0){let t=okHM(m.hora)&&m.intU==='d'?atHM(agora,m.hora):agora;if(t<agora)t+=iv===0?0:iv;for(let i=0;i<4&&iv>0;i++){l.push(t);t+=iv}}}
+ const h=histDatas(m),tU=h&&h.ult;
+ if(tU){let t=proxDe(m,tU);if(FQ(m)==='int'){const iv=ivOf(m);for(let i=0;i<4&&t;i++){l.push(t);if(!(iv>0))break;t+=iv}}else if(t)l=slots(m,t,t+400*DAY,4)}
+ else if(FQ(m)==='int'){const iv=ivOf(m);if(iv>0){let t=okHM(m.hora)&&m.intU==='d'?atHM(agora,m.hora):agora;if(t<agora)t+=iv===0?0:iv;for(let i=0;i<4&&iv>0;i++){l.push(t);t+=iv}}}
  else l=slots(m,agora,agora+400*DAY,4);
  $('mPrev').innerHTML=l.length?l.map(t=>{const d=new Date(t);return '<div><span class="small mute">'+DSEM[d.getDay()]+'</span><b>'+d.getDate()+'</b><span class="small mute">'+d.toLocaleDateString('pt-BR',{month:'short'}).replace('.','')+' · '+horaBR(t)+'</span></div>'}).join(''):'<div style="grid-column:1/-1" class="small mute">Preencha a frequência para ver as próximas datas.</div>';
- $('mPrevTxt').textContent=l.length?'A partir de agora, sem contar a última aplicação registrada.':'';
+ $('mPrevTxt').textContent=!l.length?'':tU?'Contando a partir da última aplicação informada ('+fmt(tU)+').':'A partir de agora, sem contar a última aplicação registrada.';
+ histInfo(m,h);
 }
 function mEstUI(){
  const cap=num($('mFVol').value),f=num($('mEstF').value)||0,a=$('mEstA').value===''?cap:num($('mEstA').value);
@@ -952,13 +952,11 @@ function medForm(m){
  $('mDias').querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',String(!!(m&&(m.dias||[]).includes(+b.dataset.d)))));
  horasUI(m&&(m.horas||[]).length?m.horas:['08:00']);
  const e=m&&m.est;$('mFVol').value=e?.cap??'';$('mEstF').value=e?.f??'';$('mEstA').value=e&&e.a!=null?e.a:'';$('mEstAv').value=e?.av??'';
+ $('mDesde').value='';$('mUlt').value='';
  fqUI();mEstUI();
 }
-$('preIns').addEventListener('click',()=>{$('mPrep').value='sol';$('mNome').value=$('mNome').value||'Insulina';$('mVia').value='sc';$('mConc').value=100;$('mConcU').value='UI';$('mDoseU').value='UI';$('mSer').value='100';$('mInt').value=24;$('mIntU').value='h';CB.mDose.build();mPoInfo();$('mDose').focus()});
-$('prePo').addEventListener('click',()=>{$('mPrep').value='po';$('mConcU').value='mg';$('mDoseU').value='mg';CB.mDose.build();$('mSer').value='100';$('mIntU').value='d';mPoInfo();$('mNome').focus()});
-$('preMg').addEventListener('click',()=>{$('mPrep').value='sol';$('mVia').value='im';$('mConcU').value='mg';$('mDoseU').value='mg';$('mSer').value='3ml';$('mIntU').value='d';CB.mDose.build();mPoInfo();$('mNome').focus()});
 $('mCancel').addEventListener('click',()=>medForm(null));
-$('mForm').addEventListener('submit',e=>{
+$('mForm').addEventListener('submit',async e=>{
  e.preventDefault();
  const nome=$('mNome').value.trim();if(!nome)return;
  const isPo=prepUI('m'),vial=num($('mVial').value),dil=num($('mDil').value);
@@ -967,6 +965,9 @@ $('mForm').addEventListener('submit',e=>{
  const fq=fqAtual();
  if(fq==='sem'&&!diasSel().length){toast('Escolha pelo menos um dia da semana.');return}
  if(fq==='dia'&&!horasSel().length){toast('Informe pelo menos um horário.');return}
+ const hd=(()=>{const r=mRascunho();return histDatas(r)})();
+ if(hd&&hd.erro){toast(hd.erro);return}
+ if(hd&&hd.l.length>800){toast('São '+hd.l.length+' aplicações estimadas, demais para preencher. Escolha um período menor.');return}
  const cap=num($('mFVol').value),av=num($('mEstAv').value);
  const ea=$('mEstA').value===''?null:num($('mEstA').value);
  const est=cap>0?{cap,f:num($('mEstF').value)||0,a:ea!=null&&ea>=0?ea:cap,av:av>=0?av:3,desde:old&&old.est&&old.est.cap===cap&&old.est.f===(num($('mEstF').value)||0)&&old.est.a===(ea!=null&&ea>=0?ea:cap)?old.est.desde:Date.now()}:null;
@@ -976,54 +977,57 @@ $('mForm').addEventListener('submit',e=>{
   dias:fq==='sem'?diasSel():[],horas:fq==='dia'?horasSel():[],est,
   prep:isPo?'po':'sol',vial:isPo?vial:null,dil:isPo?dil:null};
  put('meds',m);medForm(null);
- if(!old)setTimeout(()=>perguntaHist(m),120);
+ if(hd&&hd.l.length){
+  const base=daMed(m),ja=new Set(S.entries.filter(x=>x.medId===m.id).map(x=>Math.round(x.ts/6e4)));
+  const novas=hd.l.filter(t=>!ja.has(Math.round(t/6e4))).map(t=>novaAplic(m,{...base,ts:t,est:true,obs:''}));
+  if(novas.length){await putMany('entries',novas);setTimeout(()=>toast(novas.length+' aplicação(ões) estimada(s) adicionada(s) ao histórico.'),1600)}
+ }
  if(!$('fMed').value||$('fMed').value===m.id){setTimeout(()=>{$('fMed').value=m.id;fillFromMed()},0)}
  toast((old?'Medicamento atualizado: ':'Medicamento salvo: ')+nome+'.');
 });
 $('medList').addEventListener('click',async e=>{
  const b=e.target.closest('button');if(!b)return;const m=S.meds.find(x=>x.id===b.dataset.id);if(!m)return;
  if(b.dataset.a==='edit'){medForm(m);$('mForm').scrollIntoView({behavior:'smooth'})}
- if(b.dataset.a==='hist')perguntaHist(m);
+ if(b.dataset.a==='hist'){medForm(m);$('mHistFs').scrollIntoView({behavior:'smooth',block:'center'});setTimeout(()=>$('mDesde').focus({preventScroll:true}),400)}
  if(b.dataset.a==='del'){const o=await del('meds',m.id);if(o)toast('Medicamento removido. O histórico continua.',()=>put('meds',o))}
 });
 /* Histórico retroativo estimado */
 const dIn=ts=>{const d=new Date(ts),p=n=>String(n).padStart(2,'0');return d.getFullYear()+'-'+p(d.getMonth()+1)+'-'+p(d.getDate())};
-function perguntaHist(m){
- const f=FQ(m),pronto=f==='int'?ivOf(m)>0:f==='sem'?(m.dias||[]).length>0:true;
- if(!pronto)return;
- ui.retro=m.id;$('retroNome').textContent=m.nome;$('retroBox').hidden=false;
- $('retroDe').value='';$('retroAte').value=dIn(Date.now());retroInfo();
- $('retroBox').scrollIntoView({behavior:'smooth',block:'center'});
+/* Histórico anterior no cadastro: a última aplicação informada é a referência da próxima */
+function proxDe(m,t){
+ if(FQ(m)==='int'){const iv=ivOf(m);if(!(iv>0))return null;let n=t+iv;if(m.intU==='d'&&okHM(m.hora))n=atHM(n,m.hora);return n}
+ return slots(m,t+folga(m),t+800*DAY,1)[0]||null;
 }
-function retroDatas(){
- const m=S.meds.find(x=>x.id===ui.retro);if(!m)return null;
- const de=$('retroDe').value,ate=$('retroAte').value;
- if(!de)return null;
- const t0=new Date(de+'T00:00:00').getTime(),t1=(ate?new Date(ate+'T23:59:59').getTime():Date.now());
- if(!isFinite(t0)||t1<t0||t0>Date.now())return null;
- let l;
- if(FQ(m)==='int'){const iv=ivOf(m);if(!(iv>0))return null;l=[];let t=okHM(m.hora)&&m.intU==='d'?atHM(t0,m.hora):t0;for(let i=0;i<2000&&t<=Math.min(t1,Date.now());i++){l.push(t);t+=iv}}
- else l=slots(m,t0,Math.min(t1,Date.now()),2000);
- return{m,l};
+function histDatas(m){
+ const de=$('mDesde').value,ul=$('mUlt').value,agora=Date.now();
+ if(!de&&!ul)return null;
+ const t0=de?new Date(de+'T00:00:00').getTime():null,tU=ul?new Date(ul).getTime():null;
+ if(tU!=null&&!isFinite(tU)||t0!=null&&!isFinite(t0))return{erro:'Confira as datas do histórico.',l:[]};
+ if(tU>agora+6e4)return{erro:'A última aplicação não pode estar no futuro.',l:[]};
+ if(t0>agora)return{erro:'A data de início não pode estar no futuro.',l:[]};
+ if(t0!=null&&tU!=null&&tU<t0)return{erro:'A última aplicação está antes da data de início.',l:[]};
+ let l=[];
+ if(tU!=null){
+  if(t0!=null){
+   if(FQ(m)==='int'){const iv=ivOf(m);if(iv>0)for(let t=tU-iv,k=0;t>=t0&&k<2000;t-=iv,k++)l.unshift(t)}
+   else l=slots(m,t0,tU-folga(m),2000);
+  }
+  l.push(tU);
+ }else{
+  if(FQ(m)==='int'){const iv=ivOf(m);if(!(iv>0))return{l:[],semFq:true};let t=okHM(m.hora)&&m.intU==='d'?atHM(t0,m.hora):t0;for(let i=0;i<2000&&t<=agora;i++){l.push(t);t+=iv}}
+  else l=slots(m,t0,agora,2000);
+ }
+ return{l,ult:tU??(l[l.length-1]||null)};
 }
-function retroInfo(){
- const d=retroDatas();
- $('retroInfo').textContent=!d?'Escolha a data em que começou.':d.l.length?d.l.length+' aplicação(ões) estimada(s) entre '+fmtD(d.l[0])+' e '+fmtD(d.l[d.l.length-1])+'.':'Nenhuma data no período.';
+function histInfo(m,h){
+ const el=$('mHistInfo');
+ if(!h){el.textContent='';return}
+ if(h.erro){el.textContent=h.erro;return}
+ if(h.semFq){el.textContent='Preencha "Quando aplica" para o Vialy estimar as datas.';return}
+ if(!h.l.length){el.textContent='Nenhuma data no período.';return}
+ const p=h.ult?proxDe(m,h.ult):null;
+ el.textContent=(h.l.length===1?'1 aplicação estimada em '+fmtD(h.l[0]):h.l.length+' aplicação(ões) estimada(s) entre '+fmtD(h.l[0])+' e '+fmtD(h.l[h.l.length-1]))+'.'+(p?' Próxima: '+fmt(p)+'.':'');
 }
-['retroDe','retroAte'].forEach(i=>$(i).addEventListener('input',retroInfo));
-$('retroNo').addEventListener('click',()=>{ui.retro=null;$('retroBox').hidden=true});
-$('retroF').addEventListener('submit',async e=>{
- e.preventDefault();
- const d=retroDatas();
- if(!d||!d.l.length){toast('Confira as datas.');return}
- if(d.l.length>800){toast('São '+d.l.length+' aplicações, demais para preencher. Escolha um período menor.');return}
- const base=daMed(d.m),ja=new Set(S.entries.filter(x=>x.medId===d.m.id).map(x=>Math.round(x.ts/6e4)));
- const novas=d.l.filter(t=>!ja.has(Math.round(t/6e4))).map(t=>novaAplic(d.m,{...base,ts:t,est:true,obs:''}));
- if(!novas.length){toast('Essas aplicações já estão no histórico.');return}
- ui.retro=null;$('retroBox').hidden=true;
- await putMany('entries',novas);
- toast(novas.length+' aplicação(ões) estimada(s) adicionada(s) ao histórico.');
-});
 $('cfgReac').addEventListener('change',()=>{const v=num($('cfgReac').value);if(v>=0)put('cfg',{...S.cfg,id:'cfg',kind:'cfg',reacDias:v})});
 $('cfgDias').addEventListener('change',()=>{const v=num($('cfgDias').value);if(v>=0)put('cfg',{...S.cfg,id:'cfg',kind:'cfg',minDias:v})});
 
@@ -1117,13 +1121,13 @@ $('pList').addEventListener('click',async e=>{
 $('trocar').addEventListener('click',()=>{ui.stack=[];ui.perfil=null;LS.set('ap.perfilAtual',null);render();window.scrollTo(0,0)});
 
 /* ---------- Navegação por abas ---------- */
-const TABS=['inicio','registrar','agenda','exames','notif','historico','peso','remedios','avisos'];
+const TABS=['inicio','agenda','registrar','remedios','exames','peso','historico','notif','avisos'];
 function showTab(dir){
  document.querySelectorAll('.pg').forEach(s=>{const on=s.id===ui.tab;s.classList.toggle('on',on);if(on&&dir){s.classList.remove('volta');if(dir==='back'){void s.offsetWidth;s.classList.add('volta')}}});
  const nav=$('tabs');let cur=null;
  nav.querySelectorAll('button').forEach(b=>{const on=b.dataset.tab===ui.tab;if(on){b.setAttribute('aria-current','page');cur=b}else b.removeAttribute('aria-current')});
  if(cur&&(dir||!ui.tabScrolled)){const nr=nav.getBoundingClientRect(),cr=cur.getBoundingClientRect();nav.scrollTo({left:nav.scrollLeft+cr.left-nr.left-nr.width/2+cr.width/2,behavior:dir?'smooth':'auto'});ui.tabScrolled=1}
- $('voltar').hidden=!ui.stack.length;
+ if(ui.tab==='inicio')$('inicioBtn').setAttribute('aria-current','page');else $('inicioBtn').removeAttribute('aria-current');
  if(ui.tab==='peso')drawChart();
 }
 function go(t,back){
@@ -1136,7 +1140,7 @@ function go(t,back){
 }
 function voltar(){if(!ui.stack.length)return false;go(ui.stack.pop(),true);return true}
 $('tabs').addEventListener('click',e=>{const b=e.target.closest('button[data-tab]');if(b)go(b.dataset.tab)});
-$('voltar').addEventListener('click',voltar);
+$('inicioBtn').addEventListener('click',()=>go('inicio'));
 document.addEventListener('click',e=>{
  const g=e.target.closest('[data-go]');if(g){go(g.dataset.go);return}
  const a=e.target.closest('a[href^="#"]');if(a&&TABS.includes(a.getAttribute('href').slice(1))){e.preventDefault();go(a.getAttribute('href').slice(1))}
@@ -1416,7 +1420,7 @@ function render(){
  }).join(''):'<div class="empty">Nenhuma aplicação registrada ainda.</div>';
  $('more').hidden=true;
  // lista de remédios
- $('medList').innerHTML=hasMed?M().map(m=>'<div class="item"><div><b>'+esc(m.nome)+'</b><br><span class="small">'+VIA[m.via]+(m.prep==='po'&&m.vial&&m.dil?' · frasco '+fmtN(m.vial,3)+' mg + '+fmtN(m.dil,3)+' mL':'')+(m.conc?' · '+fmtN(m.conc,3)+' '+UN[m.concU]+'/mL':'')+(m.dose?' · dose '+fmtN(m.dose)+' '+UN[m.doseU]:'')+' · seringa '+SY[serId(m.ser)].n+(freqTxt(m)?'<br>'+esc(freqTxt(m)):'')+(estTxt(m)?'<br><b'+(estoque(m)&&estoque(m).baixo?' class="warn"':'')+'>'+esc(estTxt(m))+'</b>':'')+'</span></div><div class="btns"><button type="button" class="ghost" data-a="hist" data-id="'+esc(m.id)+'">Histórico antigo</button> <button type="button" class="ghost" data-a="edit" data-id="'+esc(m.id)+'">Editar</button> <button type="button" class="del" data-a="del" data-id="'+esc(m.id)+'">Remover</button></div></div>').join(''):'<div class="empty">Use um dos modelos ao lado para começar.</div>';
+ $('medList').innerHTML=hasMed?M().map(m=>'<div class="item"><div><b>'+esc(m.nome)+'</b><br><span class="small">'+VIA[m.via]+(m.prep==='po'&&m.vial&&m.dil?' · frasco '+fmtN(m.vial,3)+' mg + '+fmtN(m.dil,3)+' mL':'')+(m.conc?' · '+fmtN(m.conc,3)+' '+UN[m.concU]+'/mL':'')+(m.dose?' · dose '+fmtN(m.dose)+' '+UN[m.doseU]:'')+' · seringa '+SY[serId(m.ser)].n+(freqTxt(m)?'<br>'+esc(freqTxt(m)):'')+(estTxt(m)?'<br><b'+(estoque(m)&&estoque(m).baixo?' class="warn"':'')+'>'+esc(estTxt(m))+'</b>':'')+'</span></div><div class="btns"><button type="button" class="ghost" data-a="hist" data-id="'+esc(m.id)+'">Histórico antigo</button> <button type="button" class="ghost" data-a="edit" data-id="'+esc(m.id)+'">Editar</button> <button type="button" class="del" data-a="del" data-id="'+esc(m.id)+'">Remover</button></div></div>').join(''):'<div class="empty">Cadastre o primeiro medicamento no formulário ao lado.</div>';
  if(document.activeElement!==$('cfgDias'))$('cfgDias').value=S.cfg.minDias??7;
  if(document.activeElement!==$('cfgReac'))$('cfgReac').value=reacDias();
  renderCalc();
