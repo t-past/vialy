@@ -22,3 +22,9 @@ Este app não substitui orientação médica. Confira toda dose com a prescriç�
 - **Exames periódicos** na aba Agenda, com aviso de quando repetir.
 
 Os valores padrão de dias (7 para repetir região, 14 para região com reação) são suposições, não regras clínicas. Confirme com seu médico ou enfermeiro.
+
+## Novidades (25/12/2026)
+
+- **Agenda com calendário mensal**: doses feitas, previstas e sem registro por dia, filtro por medicamento e detalhe do dia com botão Registrar.
+- **Peso**: filtro de período (7d, 30d, 3m, 6m, Total) e, no Início, uma faixa com peso atual, início, perdido e meta.
+- **Gráficos**: empilhamento de doses **só demonstrativo**, a partir de meias-vidas publicadas (fonte mostrada em cada cartão). Não mede nível no sangue e não serve para decidir dose. Insulina fica fora de propósito.

@@ -121,6 +121,62 @@ button.del{background:transparent;color:var(--red);padding:8px 10px}
 .item b{font-size:17px}
 .due{color:var(--red);font-weight:800}
 .agenda{display:grid;gap:14px}
+/* Faixa de peso no Início: até ~1,5 cm de altura no celular */
+.pfx{position:relative;display:flex;align-items:center;gap:8px;min-height:64px;background:var(--ink);color:var(--bg);border-radius:14px;padding:8px 10px 12px 14px;margin-bottom:20px;overflow:hidden}
+.pfx dl{flex:1;display:grid;grid-template-columns:minmax(max-content,1.3fr) repeat(3,1fr);gap:4px 8px;margin:0;align-items:end}
+.pfx dt{font-size:12px;line-height:1.3;opacity:.8}.pfx dd{margin:0;font-size:15px;line-height:1.3;font-weight:700;white-space:nowrap}
+.pfx div:first-child>dd{font-size:21px;font-weight:800;line-height:1.1}
+.pfx p{flex:1;margin:0;font-weight:600}
+.pfx button{flex:none;width:44px;height:44px;padding:0;border-radius:50%;display:grid;place-items:center;background:var(--acc);color:var(--accInk)}
+.pfx svg{width:20px;height:20px}
+.pfx i{position:absolute;left:0;right:0;bottom:0;height:5px;background:rgba(255,255,255,.22)}.pfx i u{display:block;height:100%;background:var(--acc)}
+@media(max-width:374px){.pfx{padding-left:10px;gap:4px}.pfx dl{gap:4px}.pfx dd{font-size:13px}.pfx div:first-child>dd{font-size:17px}}
+/* Gráfico demonstrativo de empilhamento */
+.pkT{display:flex;align-items:center;gap:10px}.pkT h2{margin:0}
+#pkI{width:44px;height:44px;padding:0;border-radius:50%;display:grid;place-items:center;flex:none}#pkI svg{width:24px;height:24px}
+#pkInfo{background:var(--field);border-radius:14px;padding:14px 16px;margin:10px 0}#pkInfo p{margin:0 0 8px;max-width:75ch}#pkInfo p:last-child{margin:0}
+.pkAv{display:inline-block;background:var(--ink);color:var(--bg);font-size:14px;font-weight:700;border-radius:8px;padding:4px 10px;margin:8px 0 14px}
+.pkTip{position:absolute;pointer-events:none;background:var(--ink);color:var(--bg);padding:6px 10px;border-radius:8px;font-size:13px;line-height:1.4;top:6px;display:none;max-width:70%;z-index:1}
+.pkL{display:grid;gap:12px;margin-top:14px;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr))}
+.pkC{background:var(--field);border-radius:14px;padding:14px 16px;display:grid;gap:6px;align-content:start}
+.pkC .t{display:flex;align-items:center;gap:8px;font-size:17px;font-weight:700}.pkC .t span:last-child{margin-left:auto;white-space:nowrap}
+.pkC .dot{width:14px;height:14px;border-radius:50%;flex:none}.pkC a{color:inherit}
+/* Filtro de período na aba Peso */
+.wPer{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;margin:0 0 10px}.wPer h3{margin:0}
+.wPer .bs{display:flex;gap:6px;flex:1 1 100%}
+.wPer .bs button{flex:1 1 0;max-width:110px;padding:6px 4px;border-radius:99px;font-size:15px}
+.wPer .bs button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+/* Calendário da Agenda */
+.calHor{margin-top:14px}.calHor summary{justify-content:space-between;gap:12px;background:var(--card);border-radius:14px;padding:10px 16px}.calHor summary::after{content:"+";font-size:24px;line-height:1}.calHor[open] summary::after{content:"−"}.calHor .ag{background:var(--card)}.calHor[open] .agenda{margin-top:14px}
+.calTop{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:0 0 12px}
+.calTop h3{margin:0;font-size:22px;text-align:center;flex:1}
+.calTop button{width:48px;padding:0;background:var(--card);display:grid;place-items:center;flex:none}
+.calTop svg{width:20px;height:20px}
+.calBar{display:flex;gap:10px;margin:0 0 12px}.calBar select{flex:1;font-weight:700}.calBar button{flex:none;background:var(--card)}
+.calSum{background:var(--card);border-radius:14px;padding:12px 16px;margin:0 0 12px;display:grid;gap:2px}
+.calSum b{font-size:22px;line-height:1.2}
+.calKey{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:14px;margin:0 0 12px}
+.calKey span{display:inline-flex;align-items:center;gap:6px}
+.cal{background:var(--card);border-radius:18px;padding:12px 8px;display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px}
+.cal .dw{text-align:center;font-size:13px;font-weight:700;color:var(--mute);padding-bottom:4px}
+.cal .dd{min-height:92px;padding:4px 2px;border-radius:12px;background:transparent;display:flex;flex-direction:column;align-items:center;gap:3px;font-weight:700;border:2px solid transparent}
+.cal .dd.tem{background:var(--bg)}
+.cal .dd.falta{background:light-dark(#fdece8,#4a2a35)}
+.cal .dd.fora{opacity:.45}
+.cal .dd[aria-pressed=true]{border-color:var(--acc)}
+.cal .nd{width:28px;height:28px;border-radius:50%;display:grid;place-items:center;line-height:1;flex:none}
+.cal .hj .nd{background:var(--ink);color:var(--bg)}
+.ch{display:inline-flex;align-items:center;justify-content:center;gap:3px;max-width:100%;min-height:20px;padding:1px 5px;border-radius:7px;font-size:12px;font-weight:700;line-height:1.3;white-space:nowrap;border:1.5px solid transparent;color:var(--ink)}
+.ch svg{width:12px;height:12px;flex:none}
+.ch.f{background:var(--used)}.ch.p{border:1.5px dashed var(--rec)}.ch.x{background:var(--red);color:var(--bg)}.ch.w{background:light-dark(#dfe6f5,#33466f)}
+.cal .ch.d svg{display:none}
+.calDia{background:var(--card);border-radius:18px;padding:16px;margin:14px 0}
+.calDia h3{margin:0 0 4px}.calDia .item:last-child{border-bottom:0;padding-bottom:0}
+.calDia .ch{margin-right:6px;vertical-align:2px}
+@media(min-width:700px){.cal{padding:16px;gap:6px}.cal .dd{min-height:108px;padding:6px 4px}.ch{font-size:13px}.cal .ch.d svg{display:block}}
+@media(min-width:1000px){#calBox{display:grid;grid-template-columns:minmax(0,1fr) 360px;gap:0 24px;align-items:start}.calEsq{grid-column:1}.calDia{margin:0}}
+@media(max-width:699px){.cal .dd{padding-inline:0}.cal .ch.d{padding-inline:3px;letter-spacing:-.02em}}
+@media(max-width:359px){.cal{padding-inline:4px;gap:3px}.cal .ch.d{font-size:11px;padding-inline:1px}}
 .ag{display:grid;gap:8px;padding:16px;border-radius:14px;background:var(--field)}
 .ag .big{font-size:clamp(26px,5vw,36px)}
 .notes{background:var(--ink);color:var(--bg)}
@@ -218,13 +274,14 @@ legend{font-weight:800;padding:0 6px}
  <div class="bar">
   <button type="button" id="inicioBtn" aria-label="Ir para a tela inicial"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V20h5v-6h4v6h5V9.5"/></svg>Início</button>
   <nav class="tabs" id="tabs" aria-label="Seções">
-   <button type="button" data-tab="agenda">Agenda</button><button type="button" data-tab="registrar">Registrar</button><button type="button" data-tab="remedios">Medicamentos</button><button type="button" data-tab="exames">Exames</button><button type="button" data-tab="peso">Peso</button><button type="button" data-tab="historico">Histórico</button><button type="button" data-tab="notif">Notificações</button><button type="button" data-tab="avisos">Avisos</button>
+   <button type="button" data-tab="agenda">Agenda</button><button type="button" data-tab="registrar">Registrar</button><button type="button" data-tab="remedios">Medicamentos</button><button type="button" data-tab="exames">Exames</button><button type="button" data-tab="peso">Peso</button><button type="button" data-tab="graficos">Gráficos</button><button type="button" data-tab="historico">Histórico</button><button type="button" data-tab="notif">Notificações</button><button type="button" data-tab="avisos">Avisos</button>
   </nav>
  </div>
 </div>
 <div id="swipe" aria-hidden="true">‹</div>
 
 <section class="band hero pg" id="inicio">
+ <div class="wrap"><div class="pfx" id="hFx"></div></div>
  <div class="wrap heroGrid">
   <div>
    <div class="who"><span class="pill" id="who"></span><button type="button" class="ghost" id="trocar">Trocar usuário</button></div>
@@ -242,7 +299,6 @@ legend{font-weight:800;padding:0 6px}
    </div>
   </div>
   <div style="display:grid;gap:12px;align-content:start">
-   <div class="tile" style="background:var(--bg)"><span class="small mute">Peso</span><span class="big" id="hPeso">–</span><span class="small" id="hPesoSub"></span><button type="button" class="ghost" data-go="peso" style="justify-self:start;margin-top:8px">Histórico de peso</button></div>
    <div class="tile" style="background:var(--bg)"><span class="small mute">Última aplicação</span><b id="hUlt" style="font-size:18px">–</b></div>
   </div>
  </div>
@@ -321,8 +377,24 @@ legend{font-weight:800;padding:0 6px}
 <section class="band pg" id="agenda" style="background:var(--field)">
  <div class="wrap">
   <h2>Agenda</h2>
-  <p class="mute small">Próximas aplicações de cada medicamento. Os lembretes ficam na aba <b>Notificações</b>.</p>
-  <div class="agenda" id="agList"></div>
+  <p class="mute small">O que já foi aplicado e o que está previsto. Toque num dia para ver os detalhes. Os lembretes ficam na aba <b>Notificações</b>.</p>
+  <div id="calBox">
+   <div class="calEsq">
+    <div class="calBar"><select id="calMed" aria-label="Medicamento mostrado no calendário"></select><button type="button" id="calHoje">Hoje</button></div>
+    <div class="calTop">
+     <button type="button" id="calAnt" aria-label="Mês anterior"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button>
+     <h3 id="calTit" aria-live="polite"></h3>
+     <button type="button" id="calProx" aria-label="Próximo mês"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button>
+    </div>
+    <div class="calSum" id="calSum"></div>
+    <div class="calKey" id="calKey"></div>
+    <div class="cal" id="cal"></div>
+   </div>
+   <div class="calDia" id="calDia"></div>
+  </div>
+  <details class="calHor"><summary>Marcar ou mudar horário de um medicamento</summary>
+   <div class="agenda" id="agList"></div>
+  </details>
  </div>
 </section>
 
@@ -401,6 +473,9 @@ legend{font-weight:800;padding:0 6px}
    </form>
    <div id="wMetaOut" class="small"></div>
   </div>
+  <div class="wPer"><h3>Evolução do peso</h3><span class="tag" id="wVar"></span>
+   <div class="bs" id="wPer" role="group" aria-label="Período mostrado"><button type="button" data-p="7" aria-label="Últimos 7 dias">7d</button><button type="button" data-p="30" aria-label="Últimos 30 dias">30d</button><button type="button" data-p="3m" aria-label="Últimos 3 meses">3m</button><button type="button" data-p="6m" aria-label="Últimos 6 meses">6m</button><button type="button" data-p="">Total</button></div>
+  </div>
   <div class="chartBox" id="wChart"></div>
   <div class="grid2" style="margin-top:24px">
    <form id="wForm" autocomplete="off" style="background:var(--field);padding:16px;border-radius:14px;align-self:start">
@@ -413,10 +488,29 @@ legend{font-weight:800;padding:0 6px}
     <button class="pri" type="submit">Salvar peso</button>
    </form>
    <div>
-    <h3>Todas as pesagens</h3>
+    <h3 id="wListT">Todas as pesagens</h3>
     <div class="list" id="wList"></div>
    </div>
   </div>
+ </div>
+</section>
+
+<section class="band pg" id="graficos">
+ <div class="wrap">
+  <div class="pkT"><h2>Empilhamento de doses</h2><button type="button" class="ghost" id="pkI" aria-expanded="false" aria-controls="pkInfo" aria-label="O que este gráfico mostra"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 7.5v.01"/></svg></button></div>
+  <div id="pkInfo" class="small" hidden>
+   <p><b>É só uma demonstração. Não mostra o que está de verdade no seu sangue e não substitui exame.</b></p>
+   <p>O Vialy pega as doses que você registrou e faz uma conta simples com valores médios publicados: o tempo até o pico e a meia-vida, que é o tempo para a quantidade cair pela metade. Quando uma dose entra antes de a anterior sair, as duas se somam. Esse é o empilhamento.</p>
+   <p>A conta supõe que a dose inteira é absorvida e que todo mundo tem a mesma meia-vida. Na vida real isso muda com o local da aplicação, o produto, o peso, os rins, o fígado e outros remédios.</p>
+   <p>O trecho tracejado, depois de hoje, só repete a dose e a frequência do cadastro. Não é recomendação. Não use este gráfico para mudar, repetir, adiantar ou pular dose: fale com seu médico.</p>
+   <p>Insulina não entra. Ler a sobra de insulina por um gráfico genérico pode levar a hipoglicemia.</p>
+  </div>
+  <div><span class="pkAv">Demonstração, não é medida real</span></div>
+  <label style="margin-bottom:12px">Medicamento<select id="pkMed"></select></label>
+  <div class="wPer"><div class="bs" id="pkPer" role="group" aria-label="Período mostrado"><button type="button" data-p="7" aria-label="Últimos 7 dias">7d</button><button type="button" data-p="30" aria-label="Últimos 30 dias">30d</button><button type="button" data-p="3m" aria-label="Últimos 3 meses">3m</button><button type="button" data-p="6m" aria-label="Últimos 6 meses">6m</button><button type="button" data-p="">Total</button></div></div>
+  <p class="small mute" id="pkSub" style="margin:0 0 8px"></p>
+  <div class="chartBox" id="pkChart"></div>
+  <div class="pkL" id="pkList"></div>
  </div>
 </section>
 
@@ -1031,6 +1125,108 @@ function histInfo(m,h){
 $('cfgReac').addEventListener('change',()=>{const v=num($('cfgReac').value);if(v>=0)put('cfg',{...S.cfg,id:'cfg',kind:'cfg',reacDias:v})});
 $('cfgDias').addEventListener('change',()=>{const v=num($('cfgDias').value);if(v>=0)put('cfg',{...S.cfg,id:'cfg',kind:'cfg',minDias:v})});
 
+/* ---------- Calendário mensal ---------- */
+const MESES=['Janeiro','Fevereiro','Março','Abril','Maio','Junho','Julho','Agosto','Setembro','Outubro','Novembro','Dezembro'];
+const dia0=t=>{const d=new Date(t);return new Date(d.getFullYear(),d.getMonth(),d.getDate()).getTime()};
+const maisDias=(t,n)=>{const d=new Date(t);return new Date(d.getFullYear(),d.getMonth(),d.getDate()+n).getTime()};
+const svgI=p=>'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+p+'</svg>';
+const ICAL={s:svgI('<path d="M18 2l4 4M20 4l-4 4M13 5l6 6M17 9l-8.5 8.5H5.5v-3L14 6M5.5 18.5L2 22"/>'),w:svgI('<rect x="3" y="4" width="18" height="16" rx="4"/><path d="M8 10a5.5 5.5 0 0 1 8 0M12 12l1.5-2.5"/>')};
+/* Doses previstas de um medicamento até uma data. st: p = prevista (hoje ou depois), x = dia passado sem registro.
+   Passado: usa a frequência atual entre a primeira e a última aplicação; uma dose atrasada, feita antes da seguinte, conta como feita. */
+function previstas(m,ate){
+ const out=[],hoje=dia0(Date.now()),add=t=>{if(t<=ate)out.push({t,st:t<hoje?'x':'p'})};
+ const es=S.entries.filter(e=>e.medId===m.id).map(e=>e.ts).sort((a,b)=>a-b),n=nextFor(m),iv=ivOf(m),F=folga(m);
+ if(es.length>1){
+  if(FQ(m)==='int'){if(iv>0)for(let i=0;i<es.length-1;i++)for(let t=es[i]+iv,k=0;t+iv/2<es[i+1]&&k<3000;t+=iv,k++)if(t<hoje)add(t)}
+  else{
+   const s=slots(m,es[0]-F,es[es.length-1]+F,3000);let j=0;
+   s.forEach((t,i)=>{const fim=i<s.length-1?s[i+1]-F:Infinity;let ok=false;while(j<es.length&&es[j]<fim){if(es[j]>=t-F)ok=true;j++}if(!ok&&t<hoje)add(t)});
+  }
+ }
+ if(!n.ts)return out;
+ if(FQ(m)==='int'){
+  add(n.ts);
+  if(iv>0){const h=m.intU==='d'&&okHM(m.hora)?m.hora:null;for(let t=n.ts+iv,k=0;t<=ate&&k<20000;t+=iv,k++)add(h?atHM(t,h):t)}
+ }else{
+  const ini=n.manual?n.ts+F:n.ts;if(n.manual)add(n.ts);
+  slots(m,ini,ate,20000).forEach(add);
+ }
+ return out;
+}
+/* Tudo o que cai entre a e b (b fora), agrupado por dia */
+function calDados(a,b,med){
+ const D=new Map(),pg=(t,x)=>{if(t<a||t>=b)return;const k=dia0(t);if(!D.has(k))D.set(k,{f:[],p:[],x:[],w:[]});D.get(k)[x.k].push(x)};
+ E().filter(e=>!med||e.medId===med).forEach(e=>pg(e.ts,{k:'f',t:e.ts,e}));
+ M().filter(m=>!med||m.id===med).forEach(m=>previstas(m,b-1).forEach(q=>pg(q.t,{k:q.st,t:q.t,m})));
+ if(!med)W().forEach(w=>pg(w.ts,{k:'w',t:w.ts,w}));
+ D.forEach(d=>['f','p','x','w'].forEach(k=>d[k].sort((x,y)=>x.t-y.t)));
+ return D;
+}
+const nAp=(n,s,p)=>n+' '+(n===1?s:p);
+function renderCal(){
+ const ms=M(),sel=$('calMed');
+ if(!ms.some(m=>m.id===ui.calMed))ui.calMed='';
+ if(document.activeElement!==sel){sel.innerHTML='<option value="">Todos os registros</option>'+ms.map(m=>'<option value="'+esc(m.id)+'">'+esc(m.nome)+'</option>').join('');sel.value=ui.calMed}
+ const now=Date.now(),hoje=dia0(now),hd=new Date(hoje);
+ if(ui.calMes==null)ui.calMes=new Date(hd.getFullYear(),hd.getMonth(),1).getTime();
+ if(ui.calDia==null)ui.calDia=hoje;
+ const m0=new Date(ui.calMes),y=m0.getFullYear(),mo=m0.getMonth(),fim=new Date(y,mo+1,1).getTime(),nd=new Date(y,mo+1,0).getDate();
+ const ini=maisDias(ui.calMes,-m0.getDay()),cel=Math.ceil((m0.getDay()+nd)/7)*7,ult=maisDias(ini,cel);
+ const D=calDados(ini,ult,ui.calMed);
+ $('calTit').textContent=MESES[mo]+' '+y;
+ // resumo do mês
+ let f=0,p=0,x=0;const ws=[];
+ D.forEach((d,k)=>{if(k>=ui.calMes&&k<fim){f+=d.f.length;p+=d.p.length;x+=d.x.length;ws.push(...d.w)}});
+ let h='<b>'+(ui.calMes>hoje?nAp(p,'aplicação prevista','aplicações previstas'):nAp(f,'aplicação feita','aplicações feitas')+(fim>hoje?' · '+nAp(p,'prevista','previstas'):''))+'</b>';
+ if(x)h+='<span class="small" style="color:var(--red);font-weight:700">'+nAp(x,'dose sem registro','doses sem registro')+'</span>';
+ if(!ui.calMed&&ws.length){const kg=ws.map(q=>q.w.kg);h+='<span class="small">'+nAp(ws.length,'pesagem','pesagens')+(ws.length>1?' · '+sinal(kg[kg.length-1]-kg[0])+' no mês':'')+'</span>'}
+ if(ui.calMed&&fim>hoje){
+  let q=0;previstas(ms.find(m=>m.id===ui.calMed),fim-1).forEach(o=>{if(o.st==='p')q++});
+  h+='<span class="small">De hoje até '+new Date(fim-1).toLocaleDateString('pt-BR')+': <b style="font-size:inherit">'+nAp(q,'aplicação prevista','aplicações previstas')+'</b>. Avance os meses para contar até a data que quiser, como a próxima consulta.</span>';
+ }
+ $('calSum').innerHTML=h;
+ $('calKey').innerHTML='<span><i class="ch f">'+ICAL.s+'</i>Feita</span><span><i class="ch p">'+ICAL.s+'</i>Prevista</span><span><i class="ch x">'+ICAL.s+'</i>Sem registro</span>'+(ui.calMed?'':'<span><i class="ch w">'+ICAL.w+'</i>Peso</span>');
+ // grade
+ const foco=document.activeElement&&document.activeElement.closest('#cal')?document.activeElement.dataset.d:null;
+ let g=DSEM.map(d=>'<div class="dw" aria-hidden="true">'+d+'</div>').join('');
+ for(let i=0;i<cel;i++){
+  const k=maisDias(ini,i),d=D.get(k),dt=new Date(k),cl=['dd'];let c='',al=[];
+  if(k<ui.calMes||k>=fim)cl.push('fora');if(k===hoje)cl.push('hj');
+  if(d){
+   cl.push(d.x.length?'falta':'tem');
+   if(d.f.length){const e=d.f[0].e,tx=e.dose>0?fmtN(e.dose)+(UN[e.doseU]&&e.doseU!=='tr'?UN[e.doseU]:'UI'):'';
+    c+=d.f.length===1&&tx&&tx.length<=6?'<span class="ch f d">'+ICAL.s+tx+'</span>':'<span class="ch f">'+ICAL.s+(d.f.length>1?d.f.length:'')+'</span>';al.push(nAp(d.f.length,'feita','feitas'))}
+   if(d.p.length){c+='<span class="ch p">'+ICAL.s+(d.p.length>1?d.p.length:'')+'</span>';al.push(nAp(d.p.length,'prevista','previstas'))}
+   if(d.x.length){c+='<span class="ch x">'+ICAL.s+(d.x.length>1?d.x.length:'')+'</span>';al.push(d.x.length+' sem registro')}
+   if(d.w.length){const kg=d.w[d.w.length-1].w.kg;c+='<span class="ch w d">'+ICAL.w+fmtN(kg,1)+'</span>';al.push('peso '+fmtN(kg,1)+' kg')}
+  }
+  g+='<button type="button" class="'+cl.join(' ')+'" data-d="'+k+'" aria-pressed="'+(k===ui.calDia)+'" aria-label="'+dt.getDate()+' de '+MESES[dt.getMonth()].toLowerCase()+(k===hoje?', hoje':'')+(al.length?': '+al.join(', '):'')+'"><span class="nd">'+dt.getDate()+'</span>'+c+'</button>';
+ }
+ $('cal').innerHTML=g;
+ if(foco){const b=$('cal').querySelector('[data-d="'+foco+'"]');if(b)b.focus({preventScroll:true})}
+ // dia escolhido
+ const k=ui.calDia,d=D.get(k)||calDados(k,maisDias(k,1),ui.calMed).get(k),L=[];
+ const li=(c,txt,nome,sub,btn)=>'<div class="item"><div><span class="ch '+c+'">'+txt+'</span><b>'+esc(nome)+'</b><br><span class="small">'+esc(sub)+'</span></div>'+(btn||'')+'</div>';
+ const bt=(o,pri)=>'<button type="button" class="'+(pri?'pri':'ghost')+'" data-cr="'+esc(o.m.id)+'" data-t="'+o.t+'">Registrar</button>';
+ const us=m=>m.dose>0?fmtN(m.dose,3)+' '+(UN[m.doseU]||'')+' · ':'';
+ if(d){
+  d.f.forEach(({e})=>{const m=S.meds.find(q=>q.id===e.medId),r=RB[e.regiao];L.push(li('f','Feita',m?m.nome:e.medNome,[e.dose>0?fmtN(e.dose,3)+' '+(UN[e.doseU]||''):'','às '+horaBR(e.ts),r?r.n:'',e.est?'data estimada':''].filter(Boolean).join(' · ')))});
+  d.p.forEach(o=>L.push(li('p','Prevista',o.m.nome,us(o.m)+(o.t<now?'estava para ':'às ')+horaBR(o.t),k===hoje?bt(o,1):'')));
+  d.x.forEach(o=>L.push(li('x','Sem registro',o.m.nome,us(o.m)+'estava prevista para '+horaBR(o.t),bt(o))));
+  d.w.forEach(({w})=>L.push(li('w','Peso',fmtN(w.kg,1)+' kg','às '+horaBR(w.ts)+' · '+w.src)));
+ }
+ const tt=new Date(k).toLocaleDateString('pt-BR',{weekday:'long',day:'numeric',month:'long'});
+ $('calDia').innerHTML='<h3>'+(k===hoje?'Hoje, ':'')+esc(k===hoje?tt:tt[0].toUpperCase()+tt.slice(1))+'</h3>'+(L.length?L.join(''):'<p class="mute" style="margin:0">'+(ms.length?'Nada registrado nem previsto para este dia.':'Cadastre um medicamento para ver as próximas aplicações.')+'</p>')+
+  (d&&d.x.length?'<p class="small mute" style="margin:10px 0 0">“Sem registro” quer dizer que a frequência atual previa uma dose e nada foi anotado. Se você aplicou, registre com a data certa. Se esqueceu a dose, siga a orientação do seu médico ou da bula, sem compensar por conta própria.</p>':'');
+}
+function calMover(n){const d=new Date(ui.calMes),h=new Date();ui.calMes=new Date(d.getFullYear(),d.getMonth()+n,1).getTime();const c=new Date(ui.calMes);ui.calDia=c.getFullYear()===h.getFullYear()&&c.getMonth()===h.getMonth()?dia0(Date.now()):ui.calMes;renderCal()}
+$('calAnt').addEventListener('click',()=>calMover(-1));
+$('calProx').addEventListener('click',()=>calMover(1));
+$('calHoje').addEventListener('click',()=>{ui.calMes=ui.calDia=null;renderCal()});
+$('calMed').addEventListener('change',()=>{ui.calMed=$('calMed').value;renderCal()});
+$('cal').addEventListener('click',e=>{const b=e.target.closest('button[data-d]');if(!b)return;const k=+b.dataset.d,d=new Date(k);ui.calDia=k;ui.calMes=new Date(d.getFullYear(),d.getMonth(),1).getTime();renderCal()});
+$('calDia').addEventListener('click',e=>{const b=e.target.closest('button[data-cr]');if(!b)return;const t=+b.dataset.t;goReg(b.dataset.cr);$('fWhen').value=t<dia0(Date.now())?toLocalInput(t):''});
+
 /* ---------- Agenda ---------- */
 $('agList').addEventListener('click',e=>{
  const b=e.target.closest('button');if(!b)return;const m=S.meds.find(x=>x.id===b.dataset.id);if(!m)return;
@@ -1080,7 +1276,7 @@ $('pNasc').addEventListener('input',showIdade);
 $('pGen').addEventListener('change',()=>{$('pFotoL').hidden=$('pGen').value!=='o'});
 $('pCancel').addEventListener('click',()=>perfilForm(null));
 function entrar(id){
- ui.perfil=id;LS.set('ap.perfilAtual',id);ui.region=null;ui.histN=20;
+ ui.perfil=id;LS.set('ap.perfilAtual',id);ui.region=null;ui.histN=20;ui.calMed='';ui.calMes=ui.calDia=null;ui.wPer='';ui.pkMed='';ui.pkPer='30';
  $('fMed').value='';$('fConc').value='';$('fDose').value='';$('fObs').value='';$('fWhen').value='';$('fPeso').value='';medForm(null);
  ui.tab='inicio';ui.stack=[];ui.pos={};render();showTab();window.scrollTo(0,0);
 }
@@ -1121,7 +1317,7 @@ $('pList').addEventListener('click',async e=>{
 $('trocar').addEventListener('click',()=>{ui.stack=[];ui.perfil=null;LS.set('ap.perfilAtual',null);render();window.scrollTo(0,0)});
 
 /* ---------- Navegação por abas ---------- */
-const TABS=['inicio','agenda','registrar','remedios','exames','peso','historico','notif','avisos'];
+const TABS=['inicio','agenda','registrar','remedios','exames','peso','graficos','historico','notif','avisos'];
 function showTab(dir){
  document.querySelectorAll('.pg').forEach(s=>{const on=s.id===ui.tab;s.classList.toggle('on',on);if(on&&dir){s.classList.remove('volta');if(dir==='back'){void s.offsetWidth;s.classList.add('volta')}}});
  const nav=$('tabs');let cur=null;
@@ -1129,6 +1325,7 @@ function showTab(dir){
  if(cur&&(dir||!ui.tabScrolled)){const nr=nav.getBoundingClientRect(),cr=cur.getBoundingClientRect();nav.scrollTo({left:nav.scrollLeft+cr.left-nr.left-nr.width/2+cr.width/2,behavior:dir?'smooth':'auto'});ui.tabScrolled=1}
  if(ui.tab==='inicio')$('inicioBtn').setAttribute('aria-current','page');else $('inicioBtn').removeAttribute('aria-current');
  if(ui.tab==='peso')drawChart();
+ if(ui.tab==='graficos')renderPk();
 }
 function go(t,back){
  if(!TABS.includes(t)||!P())return;
@@ -1182,6 +1379,25 @@ function W(){
  E().filter(e=>e.peso>0).forEach(e=>a.push({id:e.id,k:'e',ts:e.ts,kg:e.peso,src:'Aplicação de '+e.medNome}));
  return a.sort((x,y)=>x.ts-y.ts);
 }
+/* Período escolhido na aba Peso: vale para o gráfico e para a lista */
+const PER={'7':'nos últimos 7 dias','30':'nos últimos 30 dias','3m':'nos últimos 3 meses','6m':'nos últimos 6 meses','':'no total'};
+function perIni(p){
+ const d=new Date(),n=parseInt(p,10);d.setHours(0,0,0,0);
+ if(p.endsWith('m')){const dia=d.getDate();d.setDate(1);d.setMonth(d.getMonth()-n);d.setDate(Math.min(dia,new Date(d.getFullYear(),d.getMonth()+1,0).getDate()))}else d.setDate(d.getDate()-n);
+ return d.getTime();
+}
+function WP(){const w=W(),p=ui.wPer||'';if(!p)return w;const t=perIni(p);return w.filter(x=>x.ts>=t)}
+$('wPer').addEventListener('click',e=>{const b=e.target.closest('button[data-p]');if(!b)return;ui.wPer=b.dataset.p;renderPeso()});
+/* Quanto do caminho até a meta já foi feito, em % */
+const pctMeta=(ini,kg,meta)=>ini!==meta?Math.max(0,Math.min(100,(ini-kg)/(ini-meta)*100)):(Math.abs(kg-meta)<.05?100:0);
+function renderFaixa(w){
+ const pf=P(),bt='<button type="button" data-go="peso" aria-label="Abrir a aba Peso">'+svgI('<path d="M9 5l7 7-7 7"/>')+'</button>';
+ if(!w.length){$('hFx').innerHTML='<p>Nenhum peso registrado ainda</p>'+bt;return}
+ const ini=w[0].kg,kg=w[w.length-1].kg,meta=num(pf.meta),d=kg-ini,c=(t,v)=>'<div><dt>'+t+'</dt><dd>'+v+'</dd></div>';
+ let h='<dl>'+c('Peso atual',fmtN(kg,1)+' kg')+c('Início',fmtN(ini,1))+c(d<-.049?'Perdido':d>.049?'Ganho':'Variação',fmtN(Math.abs(d),1))+c('Meta',meta>0?fmtN(meta,1):'–')+'</dl>'+bt;
+ if(meta>0){const q=Math.round(pctMeta(ini,kg,meta));h+='<i role="img" aria-label="'+q+'% do caminho até a meta"><u style="width:'+q+'%"></u></i>'}
+ $('hFx').innerHTML=h;
+}
 /* O peso do cadastro acompanha a pesagem mais recente */
 function syncPeso(){const pf=P(),w=W();if(!pf||!w.length)return;const kg=w[w.length-1].kg;if(pf.peso!==kg)put('perfis',{...pf,peso:kg})}
 /* Usuários cadastrados antes do histórico: o peso do cadastro vira a primeira pesagem, na data em que o usuário foi criado */
@@ -1202,7 +1418,7 @@ function renderMeta(){
  if(kg>0&&alt>0){const im=kg/Math.pow(alt/100,2);h+='<div><b>IMC '+fmtN(im,1)+'</b> · '+imcTxt(im)+' <span class="mute">(com '+fmtN(kg,1)+' kg e '+fmtN(alt,0)+' cm)</span></div>'}
  if(kg>0&&meta>0){
   const ini=w.length?w[0].kg:kg,falta=kg-meta,tot=ini-meta;
-  const pct=tot!==0?Math.max(0,Math.min(100,(ini-kg)/tot*100)):(Math.abs(falta)<.05?100:0);
+  const pct=pctMeta(ini,kg,meta);
   h+='<div style="margin-top:8px"><div class="bar2"><i style="width:'+fmtN(pct,0)+'%"></i></div>'+
    '<div style="margin-top:6px">Meta de '+fmtN(meta,1)+' kg · '+(Math.abs(falta)<.05?'<b>meta alcançada</b>':'faltam <b>'+fmtN(Math.abs(falta),1)+' kg</b> para '+(falta>0?'descer':'subir'))+
    (tot!==0?' · '+fmtN(pct,0)+'% do caminho desde '+fmtN(ini,1)+' kg':'')+'</div></div>';
@@ -1220,10 +1436,10 @@ $('wMetaF').addEventListener('submit',e=>{
 function renderPeso(){
  renderMeta();
  const w=W(),f=w[0],l=w[w.length-1];
+ renderFaixa(w);
  $('fPeso').placeholder=l?'último: '+fmtN(l.kg,1):'opcional';
  if(!w.length){
   $('wTiles').innerHTML='<div class="empty" style="grid-column:1/-1">Nenhuma pesagem ainda. Informe o peso no cadastro do usuário, no registro da aplicação ou no formulário abaixo.</div>';
-  $('hPeso').textContent='–';$('hPesoSub').textContent='Sem pesagem registrada.';
  }else{
   const d=l.kg-f.kg,pct=f.kg?d/f.kg*100:0;
   const t30=w.filter(x=>x.ts>=l.ts-30*DAY)[0];
@@ -1232,18 +1448,20 @@ function renderPeso(){
    '<div class="tile"><span class="small mute">Primeiro registro</span><span class="big">'+fmtN(f.kg,1)+' kg</span><span class="small">'+esc(fmtD(f.ts))+'</span></div>'+
    '<div class="tile"><span class="small mute">Variação total</span><span class="big">'+sinal(d)+'</span><span class="small">'+(w.length>1?sinal(pct,' %')+' desde o primeiro':'só uma pesagem')+'</span></div>'+
    '<div class="tile"><span class="small mute">Últimos 30 dias</span><span class="big">'+(t30&&t30!==l?sinal(l.kg-t30.kg):'–')+'</span><span class="small">'+w.length+' pesagem(ns) no total</span></div>';
-  $('hPeso').textContent=fmtN(l.kg,1)+' kg';
-  $('hPesoSub').textContent=w.length>1?sinal(d)+' desde '+fmtD(f.ts):'Em '+fmtD(l.ts);
  }
- const rv=w.slice().reverse();
+ const wp=WP(),per=ui.wPer||'';
+ $('wPer').querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.p===per));
+ $('wVar').hidden=wp.length<2;if(wp.length>1)$('wVar').textContent=sinal(wp[wp.length-1].kg-wp[0].kg)+' '+PER[per];
+ $('wListT').textContent=per?'Pesagens '+PER[per]:'Todas as pesagens';
+ const rv=wp.slice().reverse();
  $('wList').innerHTML=rv.length?rv.map((x,i)=>{const prev=rv[i+1];
   return '<div class="item"><div><b>'+fmtN(x.kg,1)+' kg</b>'+(prev?' <span class="tag">'+sinal(x.kg-prev.kg)+'</span>':'')+'<br><span class="small"><b>'+esc(fmt(x.ts))+'</b> · '+esc(x.src)+'</span></div>'+
-  '<button type="button" class="del" data-w="'+esc(x.id)+'" data-k="'+x.k+'" aria-label="Apagar pesagem de '+esc(fmt(x.ts))+'">Apagar</button></div>'}).join(''):'<div class="empty">Sem pesagens.</div>';
+  '<button type="button" class="del" data-w="'+esc(x.id)+'" data-k="'+x.k+'" aria-label="Apagar pesagem de '+esc(fmt(x.ts))+'">Apagar</button></div>'}).join(''):'<div class="empty">'+(w.length?'Nenhuma pesagem '+PER[per]+'.':'Sem pesagens.')+'</div>';
  if(ui.tab==='peso')drawChart();
 }
 function drawChart(){
- const box=$('wChart'),w=W();
- if(w.length<2){box.innerHTML='<div class="mute" style="padding:20px">O gráfico aparece a partir de duas pesagens.</div>';return}
+ const box=$('wChart'),w=WP();
+ if(w.length<2){box.innerHTML='<div class="mute" style="padding:20px">'+(ui.wPer&&W().length>1?'Há menos de duas pesagens '+PER[ui.wPer]+'. Escolha um período maior.':'O gráfico aparece a partir de duas pesagens.')+'</div>';return}
  const Wd=Math.max(280,box.clientWidth-12),Ht=Wd<600?230:290,L=44,Rm=18,T=18,B=30;
  let mn=Math.min(...w.map(x=>x.kg)),mx=Math.max(...w.map(x=>x.kg));
  const raw=Math.max(mx-mn,1)/4,st=[.5,1,2,5,10,20,50].find(v=>v>=raw)||100;
@@ -1271,7 +1489,7 @@ function drawChart(){
  const hide=()=>{tip.style.display='none';cr.style.display='none'};
  svg.addEventListener('pointermove',show);svg.addEventListener('pointerdown',show);svg.addEventListener('pointerleave',hide);
 }
-let rz;addEventListener('resize',()=>{clearTimeout(rz);rz=setTimeout(()=>{if(ui.tab==='peso'&&P())drawChart()},150)});
+let rz;addEventListener('resize',()=>{clearTimeout(rz);rz=setTimeout(()=>{if(ui.tab==='peso'&&P())drawChart();if(ui.tab==='graficos'&&P())renderPk()},150)});
 $('wForm').addEventListener('submit',e=>{
  e.preventDefault();
  const kg=num($('wKg').value);if(!(kg>0&&kg<700)){toast('Informe o peso em kg.');$('wKg').focus();return}
@@ -1284,6 +1502,126 @@ $('wList').addEventListener('click',async e=>{
  if(b.dataset.k==='p'){const o=await del('pesos',id);syncPeso();if(o)toast('Pesagem apagada.',()=>{put('pesos',o);syncPeso()})}
  else{const en=S.entries.find(x=>x.id===id);if(!en)return;const c={...en};delete c.peso;put('entries',c);syncPeso();toast('Peso removido da aplicação (a aplicação continua).',()=>{put('entries',en);syncPeso()})}
 });
+
+/* ---------- Gráfico demonstrativo de empilhamento ----------
+   Só entram substâncias com meia-vida conferida na fonte citada. mv = meia-vida (dias), pk = tempo até o pico (horas).
+   Onde a fonte dá uma faixa, o valor usado está dentro dela e a faixa aparece em "tx". */
+const DM='https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=',PMC='https://pmc.ncbi.nlm.nih.gov/articles/PMC4721027';
+const SUBS={
+ tirz:{n:'Tirzepatida',u:'mg',mv:5,pk:24,tx:'meia-vida de cerca de 5 dias, pico entre 8 e 72 h',f:'bula do Mounjaro (FDA)',l:DM+'78b268b4-9215-44b4-b565-fcec315d027c',re:/tirzepatid|mounjaro|zepbound/},
+ sema:{n:'Semaglutida',u:'mg',mv:7,pk:48,tx:'meia-vida de cerca de 1 semana, pico entre 1 e 3 dias',f:'bula do Ozempic (FDA)',l:DM+'adec4fd2-6858-4c99-91d4-531f5f2a2d79',re:/semaglutid|ozempic|wegovy/},
+ dula:{n:'Dulaglutida',u:'mg',mv:5,pk:48,tx:'meia-vida de cerca de 5 dias, pico em 48 h',f:'bula do Trulicity (FDA)',l:DM+'463050bd-2b1c-40f5-b3c3-0a04bb433309',re:/dulaglutid|trulicity/},
+ lira:{n:'Liraglutida',u:'mg',mv:13/24,pk:10,tx:'meia-vida de cerca de 13 h, pico entre 8 e 12 h',f:'bula do Victoza (FDA)',l:DM+'35e613e3-7aae-4152-b827-99d1ee7841be',re:/liraglutid|victoza|saxenda/},
+ reta:{n:'Retatrutida',u:'mg',mv:6,pk:24,tx:'meia-vida de cerca de 6 dias, pico entre 12 e 48 h (estudo de fase 1)',f:'Urva e colegas, Lancet 2022',l:'https://pubmed.ncbi.nlm.nih.gov/36354040/',re:/retatrutid/},
+ te:{n:'Testosterona enantato',u:'mg',via:{im:{mv:172.57/24,pk:33.3,tx:'intramuscular: meia-vida média de 7,2 dias, pico em 33 h'},sc:{mv:239.63/24,pk:35.54,tx:'subcutânea: meia-vida média de 10 dias, pico em 36 h'}},f:'estudo de 2015, Sexual Medicine',l:PMC,re:/enant(h)?at/,no:/trembol|trenbol|meten|primobol|drostan|master|estradiol|bolden/},
+ tc:{n:'Testosterona cipionato',u:'mg',mv:8,pk:33.3,tx:'meia-vida de cerca de 8 dias (intramuscular); o pico é suposição, igual ao do enantato',f:'bula do cipionato (FDA)',l:DM+'5ca67491-4b30-4a47-af0a-be250215d1f0',re:/cipionat|cypionat|deposteron/,no:/estradiol|trembol|trenbol|bolden|nandrol/},
+ tu:{n:'Testosterona undecanoato (injetável)',u:'mg',mv:21,pk:168,tx:'meia-vida média de 18 a 24 dias, pico suposto em 7 dias',f:'J Androl 1998',l:'https://pubmed.ncbi.nlm.nih.gov/9876028/',re:/undecanoat|undecilat|nebido/,no:/bolden|nandrol/},
+ nd:{n:'Nandrolona decanoato',u:'mg',mv:9.5,pk:48,tx:'meia-vida de 7 a 12 dias, pico entre 30 e 72 h',f:'Bagchus e colegas, JCEM 2005',l:'https://www.doping.nl/filter/doc:6014/',re:/nandrol.*decano|decano.*nandrol|deca.?durabolin/},
+ hcg:{n:'hCG',u:'UI',mv:29/24,pk:24,tx:'meia-vida de cerca de 29 h, pico entre 12 e 24 h',f:'bula do Ovidrel (FDA)',l:DM+'a683e58a-63ea-44b8-a326-1a99a537bcf2',re:/\bhcg\b|gonadotro[fp]\w* cori|choriomon|ovidrel|pregnyl/}
+};
+const semAc=t=>String(t||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
+const INSUL=/insulin|lantus|glargin|basaglar|toujeo|degludec|tresiba|detemir|levemir|\bnph\b|lispro|humalog|\baspart|novorapid|novolog|fiasp|glulisin|apidra|novolin|humulin/;
+const subAuto=m=>{const n=semAc(m.nome);return Object.keys(SUBS).find(k=>SUBS[k].re.test(n)&&!(SUBS[k].no&&SUBS[k].no.test(n)))||''};
+const subDe=m=>INSUL.test(semAc(m.nome))?'':m.sub==='nao'?'':SUBS[m.sub]?m.sub:subAuto(m);
+const parVia=(c,v)=>c.via?c.via[v]||c.via.im:c;
+/* Constantes por hora. ka é achado por bisseção para o pico cair no tempo publicado (pico < 1/ke em todas as substâncias da lista) */
+const pkMemo={};
+function pkK(c,via){
+ const p=parVia(c,via),id=p.mv+'|'+p.pk;if(pkMemo[id])return pkMemo[id];
+ const ke=Math.LN2/(p.mv*24),tm=ka=>Math.log(ka/ke)/(ka-ke);let a=ke*1.0001,b=50;
+ for(let i=0;i<80;i++){const k=(a+b)/2;if(tm(k)>p.pk)a=k;else b=k}
+ return pkMemo[id]={ke,ka:(a+b)/2,pk:p.pk};
+}
+/* Quanto resta de uma dose, h horas depois (um compartimento, absorção de primeira ordem) */
+const pkResta=(d,h,k)=>h<=0?0:d*k.ka/(k.ka-k.ke)*(Math.exp(-k.ke*h)-Math.exp(-k.ka*h));
+/* Dose registrada convertida para a unidade da substância; null quando não dá para converter */
+function doseEm(o,u){
+ const d=num(o.dose);if(!(d>0))return null;
+ if(o.doseU===u)return d;if(o.doseU==='mcg'&&u==='mg')return d/1000;
+ if(o.doseU==='ml'||o.doseU==='tr'){
+  const ml=o.doseU==='ml'?d:d/100,conc=o.prep==='po'&&o.vial>0&&o.dil>0?o.vial/o.dil:num(o.conc),cu=o.prep==='po'?'mg':o.concU;
+  return conc>0&&cu===u?ml*conc:null}
+ return null;
+}
+const PKC=['light-dark(#14224a,#e6f6ee)','light-dark(#d9573c,#ff9a85)','light-dark(#1f8a66,#5fd0a8)','light-dark(#8a4fa3,#cf9be4)','light-dark(#a87400,#e5b75a)','light-dark(#3f78c9,#8db8f5)'];
+function pkSerie(m,ate){
+ const id=subDe(m);if(!id)return null;
+ const c=SUBS[id],now=Date.now(),D=[];let fora=0,est=0;
+ S.entries.filter(e=>e.medId===m.id&&e.ts<=now).forEach(e=>{const d=doseEm(e,c.u);if(d==null){fora++;return}if(e.est)est++;D.push({t:e.ts,d,k:pkK(c,e.via||m.via)})});
+ const reais=D.length,du=doseEm(m,c.u);
+ if(reais&&du)previstas(m,ate).forEach(q=>{if(q.st==='p')D.push({t:Math.max(q.t,now),d:du,k:pkK(c,m.via),prev:true})});
+ D.sort((a,b)=>a.t-b.t);
+ return{m,id,c,D,reais,fora,est,em:t=>D.reduce((s,o)=>s+(o.t<t?pkResta(o.d,(t-o.t)/HOUR,o.k):0),0)};
+}
+const HORIZ={'7':3,'30':10,'3m':30,'6m':45,'':30};
+function renderPk(){
+ const ms=M(),sel=$('pkMed'),now=Date.now(),per=ui.pkPer??'30',ate=now+HORIZ[per]*DAY;
+ if(!ms.some(m=>m.id===ui.pkMed))ui.pkMed='';
+ $('pkPer').querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.p===per));
+ const todas=ms.map((m,i)=>({m,cor:PKC[i%PKC.length],s:pkSerie(m,ate)}));
+ if(document.activeElement!==sel){sel.innerHTML='<option value="">Todos (comparar formatos)</option>'+ms.map(m=>'<option value="'+esc(m.id)+'">'+esc(m.nome)+'</option>').join('');sel.value=ui.pkMed||''}
+ const vis=todas.filter(x=>!ui.pkMed||x.m.id===ui.pkMed),com=vis.filter(x=>x.s&&x.s.reais);
+ $('pkSub').textContent=ui.pkMed?'Quantidade estimada no corpo, somando as doses. As linhas finas são cada dose sozinha.':'Cada linha é um medicamento, em % do maior valor dele no período. Escolha um medicamento para ver a quantidade.';
+ pkDraw(com,per,now,ate);
+ if(document.activeElement&&document.activeElement.closest('#pkList'))return;
+ $('pkList').innerHTML=vis.length?vis.map(({m,cor,s})=>{
+  const ins=INSUL.test(semAc(m.nome)),id=esc(m.id);
+  let h='<div class="pkC"><div class="t">'+(s&&s.reais?'<span class="dot" style="background:'+cor+'"></span>':'')+'<span>'+esc(m.nome)+'</span>'+(s&&s.reais?'<span>~'+pkN(s.em(now))+' '+s.c.u+'</span>':'')+'</div>';
+  if(ins)return h+'<div class="small">Sem curva: insulina fica fora deste gráfico por segurança.</div></div>';
+  if(!s)h+='<div class="small">Sem curva: '+(m.sub==='nao'?'você escolheu não mostrar.':'não tenho uma meia-vida confiável para este nome. Se for uma das substâncias abaixo, escolha na lista.')+'</div>';
+  else{
+   const p=parVia(s.c,m.via);
+   h+='<div class="small">'+(s.reais?'Estimativa para agora, com '+nAp(s.reais,'dose registrada','doses registradas')+(s.est?' ('+nAp(s.est,'com data estimada','com data estimada')+')':'')+'.':'Sem dose registrada ainda. A curva aparece depois da primeira aplicação.')+(s.fora?' '+nAp(s.fora,'dose ficou','doses ficaram')+' de fora porque a unidade não converte para '+s.c.u+'.':'')+'</div>'+
+    '<div class="small mute">'+esc(s.c.n)+', '+esc(p.tx)+'. Fonte: <a href="'+s.c.l+'" target="_blank" rel="noopener">'+esc(s.c.f)+'</a>.</div>';
+  }
+  const au=subAuto(m);
+  return h+'<label class="small">Substância usada na conta<select data-sub="'+id+'"><option value="">'+(au?'Pelo nome: '+esc(SUBS[au].n):'Nenhuma pelo nome')+'</option>'+Object.keys(SUBS).map(k=>'<option value="'+k+'"'+(m.sub===k?' selected':'')+'>'+esc(SUBS[k].n)+'</option>').join('')+'<option value="nao"'+(m.sub==='nao'?' selected':'')+'>Não mostrar curva</option></select></label></div>';
+ }).join(''):'<div class="empty">Cadastre um medicamento e registre uma aplicação para ver o gráfico.</div>';
+}
+const pkN=v=>fmtN(v,v>=100?0:v>=10?1:2);
+function pkDraw(com,per,now,ate){
+ const box=$('pkChart');ui.pkOn=false;
+ if(!com.length){box.innerHTML='<div class="mute" style="padding:20px">Sem curva para mostrar. É preciso ter uma dose registrada e uma substância com meia-vida conhecida.</div>';return}
+ const um=!!ui.pkMed,t0=per?perIni(per):Math.min(...com.map(x=>x.s.D[0].t)),t1=ate;
+ const Wd=Math.max(280,box.clientWidth-12),Ht=Wd<600?260:320,L=50,Rm=12,T=22,B=30,X=t=>L+(t-t0)/(t1-t0)*(Wd-L-Rm);
+ const linhas=com.map(x=>{
+  const ts=new Set([t0,now,t1]),n=Math.min(500,Math.round(Wd));
+  for(let i=1;i<n;i++)ts.add(t0+(t1-t0)*i/n);
+  x.s.D.forEach(o=>[o.t,o.t+o.k.pk*HOUR].forEach(t=>{if(t>t0&&t<t1)ts.add(t)}));
+  const p=[...ts].sort((a,b)=>a-b).map(t=>[t,x.s.em(t)]);
+  return{...x,p,mx:Math.max(...p.map(q=>q[1]),1e-9)};
+ });
+ const mx=um?linhas[0].mx:100,raw=mx/4,b10=Math.pow(10,Math.floor(Math.log10(raw))),st=[1,2,2.5,5,10].map(v=>v*b10).find(v=>v>=raw-1e-12),hi=Math.ceil(mx/st-1e-9)*st;
+ const Y=v=>T+(hi-v)/hi*(Ht-T-B),u=um?' '+linhas[0].s.c.u:'%';
+ let g='';
+ for(let i=0;i*st<=hi+st*1e-6;i++){const v=i*st;g+='<line class="gridl" x1="'+L+'" x2="'+(Wd-Rm)+'" y1="'+Y(v)+'" y2="'+Y(v)+'"/><text class="axt" x="'+(L-6)+'" y="'+(Y(v)+4)+'" text-anchor="end">'+fmtN(v,3)+(um?'':'%')+'</text>'}
+ if(um)g+='<text class="axt" x="'+(L-6)+'" y="12" text-anchor="end">'+linhas[0].s.c.u+'</text>';
+ [t0,t0+(t1-t0)/3,t0+(t1-t0)*2/3,t1].forEach((t,i)=>g+='<text class="axt" x="'+X(t)+'" y="'+(Ht-8)+'" text-anchor="'+(i===0?'start':i===3?'end':'middle')+'">'+new Date(t).toLocaleDateString('pt-BR',{day:'2-digit',month:'2-digit'})+'</text>');
+ g+='<line x1="'+X(now)+'" x2="'+X(now)+'" y1="'+T+'" y2="'+(Ht-B)+'" style="stroke:var(--mute)" stroke-dasharray="3 3"/><text class="axt" x="'+X(now)+'" y="13" text-anchor="middle">hoje</text>';
+ const path=(pp,f)=>'M'+pp.map(q=>X(q[0]).toFixed(1)+' '+Y(f(q[1])).toFixed(1)).join('L');
+ linhas.forEach(l=>{
+  const f=v=>um?v:v/l.mx*100;
+  if(um)l.s.D.filter(o=>!o.prev&&(o.t>=t0||pkResta(o.d,(t0-o.t)/HOUR,o.k)>l.mx*.01)).slice(-40).forEach(o=>{
+   const a=Math.max(t0,o.t),pp=[];for(let i=0;i<=80;i++){const t=a+(t1-a)*Math.pow(i/80,2);pp.push([t,pkResta(o.d,(t-o.t)/HOUR,o.k)])}
+   g+='<path d="'+path(pp,f)+'" fill="none" style="stroke:'+l.cor+'" stroke-width="1" opacity=".3"/>'});
+  g+='<path d="'+path(l.p.filter(q=>q[0]<=now),f)+'" fill="none" style="stroke:'+l.cor+'" stroke-width="2.5" stroke-linejoin="round"/>'+
+   '<path d="'+path(l.p.filter(q=>q[0]>=now),f)+'" fill="none" style="stroke:'+l.cor+'" stroke-width="2" stroke-dasharray="5 4" opacity=".75"/>';
+  if(um)l.s.D.filter(o=>!o.prev&&o.t>=t0).forEach(o=>g+='<circle cx="'+X(o.t)+'" cy="'+Y(0)+'" r="3.5" style="fill:'+l.cor+';stroke:var(--card)"/>');
+ });
+ g+='<line class="cr" y1="'+T+'" y2="'+(Ht-B)+'" style="stroke:var(--mute);display:none"/>';
+ box.innerHTML='<svg viewBox="0 0 '+Wd+' '+Ht+'" width="'+Wd+'" height="'+Ht+'" role="img" aria-label="Gráfico demonstrativo do empilhamento de doses. Os valores estimados para agora estão na lista abaixo.">'+g+'</svg><div class="pkTip"></div>';
+ const svg=box.querySelector('svg'),tip=box.querySelector('.pkTip'),cr=box.querySelector('.cr');
+ const show=e=>{const q=svg.getBoundingClientRect(),k=Wd/q.width,x=Math.min(Math.max((e.clientX-q.left)*k,L),Wd-Rm),t=t0+(x-L)/(Wd-L-Rm)*(t1-t0);ui.pkOn=true;
+  cr.setAttribute('x1',x);cr.setAttribute('x2',x);cr.style.display='';
+  tip.innerHTML='<b>'+esc(fmt(t))+'</b>'+(t>now?' · projeção':'')+linhas.map(l=>'<br>'+(um?'':esc(l.m.nome)+': ')+'~'+pkN(l.s.em(t))+' '+l.s.c.u).join('');
+  tip.style.display='block';const esq=x>Wd/2;tip.style.left=esq?(L/k+8)+'px':'auto';tip.style.right=esq?'auto':'14px'};
+ const hide=()=>{ui.pkOn=false;tip.style.display='none';cr.style.display='none'};
+ svg.addEventListener('pointermove',show);svg.addEventListener('pointerdown',show);svg.addEventListener('pointerleave',hide);
+}
+$('pkI').addEventListener('click',()=>{const o=$('pkInfo').hidden;$('pkInfo').hidden=!o;$('pkI').setAttribute('aria-expanded',String(o))});
+$('pkPer').addEventListener('click',e=>{const b=e.target.closest('button[data-p]');if(!b)return;ui.pkPer=b.dataset.p;renderPk()});
+$('pkMed').addEventListener('change',()=>{ui.pkMed=$('pkMed').value;$('pkMed').blur();renderPk()});
+$('pkList').addEventListener('change',e=>{const q=e.target.closest('select[data-sub]');if(!q)return;const m=S.meds.find(x=>x.id===q.dataset.sub);if(!m)return;const v=q.value;q.blur();put('meds',{...m,sub:v||null});renderPk()});
 
 /* ---------- Hoje: o que falta registrar e registro em um toque ---------- */
 function doseHoje(m){
@@ -1397,7 +1735,10 @@ function render(){
  if(due){$('alertTxt').textContent=(due.n.ts<=now?'Hora da aplicação de ':'Daqui a pouco: ')+due.m.nome+' ('+fmt(due.n.ts)+')';$('alertGo').dataset.id=due.m.id;$('alertGo').hidden=false}
  else if(baixo){$('alertTxt').textContent='Estoque de '+baixo.m.nome+' acabando: resta(m) ~'+baixo.s.apps+' aplicação(ões)'+(baixo.s.ate?', até '+fmtD(baixo.s.ate):'')+'.';$('alertGo').hidden=true}
  document.title=(due&&due.n.ts<=now?'(!) ':'')+'Vialy';
+ if(ui.tab==='graficos'&&!ui.pkOn)renderPk();
  // agenda
+ renderCal();
+ if(!(document.activeElement&&document.activeElement.matches('#agList input')))
  $('agList').innerHTML=hasMed?M().map(m=>{
   const n=nextFor(m),d=n.ts?n.ts-now:null;
   return '<div class="ag"><div style="display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap"><b style="font-size:18px">'+esc(m.nome)+'</b><span class="tag">'+VIA[m.via]+(freqTxt(m)?' · '+freqTxt(m):'')+'</span></div>'+

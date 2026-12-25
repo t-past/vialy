@@ -1,6 +1,6 @@
 /* Vialy: guarda os arquivos do app para funcionar sem internet.
    Ao mudar qualquer arquivo, aumente VERSAO para os celulares baixarem a nova versão. */
-const VERSAO = 'vialy-v5';
+const VERSAO = 'vialy-v6';
 const ARQUIVOS = [
   './', 'index.html', 'manifest.webmanifest',
   'corpo2.webp', 'corpo-m.webp',
