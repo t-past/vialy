@@ -27,4 +27,4 @@ Os valores padrão de dias (7 para repetir região, 14 para região com reação
 
 - **Agenda com calendário mensal**: doses feitas, previstas e sem registro por dia, filtro por medicamento e detalhe do dia com botão Registrar.
 - **Peso**: filtro de período (7d, 30d, 3m, 6m, Total) e, no Início, uma faixa com peso atual, início, perdido e meta.
-- **Gráficos**: empilhamento de doses **só demonstrativo**, a partir de meias-vidas publicadas (fonte mostrada em cada cartão). Não mede nível no sangue e não serve para decidir dose. Insulina fica fora de propósito.
+- **Gráficos**: ésteres de testosterona (enantato, cipionato, propionato, undecanoato) aparecem em **ng/dL**; a escala é calibrada pela média da bula do Xyosted (75 mg/semana ≈ 553 ng/dL) e não é medida de ninguém. Empilhamento de doses **só demonstrativo**, a partir de meias-vidas publicadas (fonte mostrada em cada cartão). Não mede nível no sangue e não serve para decidir dose. Insulina fica fora de propósito.
