@@ -502,7 +502,9 @@ legend{font-weight:800;padding:0 6px}
    <p><b>É só uma demonstração. Não mostra o que está de verdade no seu sangue e não substitui exame.</b></p>
    <p>O Vialy pega as doses que você registrou e faz uma conta simples com valores médios publicados: o tempo até o pico e a meia-vida, que é o tempo para a quantidade cair pela metade. Quando uma dose entra antes de a anterior sair, as duas se somam. Esse é o empilhamento.</p>
    <p>A conta supõe que a dose inteira é absorvida e que todo mundo tem a mesma meia-vida. Na vida real isso muda com o local da aplicação, o produto, o peso, os rins, o fígado e outros remédios.</p>
+   <p>A conta também não inclui a testosterona que seu corpo produz sozinho, e não sabe se o produto do frasco é o que diz o rótulo.</p>
    <p>O trecho tracejado, depois de hoje, só repete a dose e a frequência do cadastro. Não é recomendação. Não use este gráfico para mudar, repetir, adiantar ou pular dose: fale com seu médico.</p>
+   <p><b>ng/dL nos ésteres de testosterona.</b> Enantato, cipionato, propionato e undecanoato viram testosterona no corpo, então a curva deles aparece em ng/dL, como num exame. São duas contas: cada 100 mg do éster têm entre 63 e 84 mg de testosterona (a diferença é o peso do éster), e o que entra na circulação é dividido por uma depuração fixa. Essa depuração não é um número publicado: é um ajuste de escala meu, feito para 75 mg de enantato por semana caírem perto de 550 ng/dL, que é a média medida na bula do Xyosted. Um exame de sangue seu pode dar bem diferente, para cima ou para baixo, e quem manda é o exame. Os outros medicamentos continuam em mg ou UI, porque não existe exame equivalente para comparar.</p>
    <p>Insulina não entra. Ler a sobra de insulina por um gráfico genérico pode levar a hipoglicemia.</p>
   </div>
   <div><span class="pkAv">Demonstração, não é medida real</span></div>
@@ -1513,9 +1515,11 @@ const SUBS={
  dula:{n:'Dulaglutida',u:'mg',mv:5,pk:48,tx:'meia-vida de cerca de 5 dias, pico em 48 h',f:'bula do Trulicity (FDA)',l:DM+'463050bd-2b1c-40f5-b3c3-0a04bb433309',re:/dulaglutid|trulicity/},
  lira:{n:'Liraglutida',u:'mg',mv:13/24,pk:10,tx:'meia-vida de cerca de 13 h, pico entre 8 e 12 h',f:'bula do Victoza (FDA)',l:DM+'35e613e3-7aae-4152-b827-99d1ee7841be',re:/liraglutid|victoza|saxenda/},
  reta:{n:'Retatrutida',u:'mg',mv:6,pk:24,tx:'meia-vida de cerca de 6 dias, pico entre 12 e 48 h (estudo de fase 1)',f:'Urva e colegas, Lancet 2022',l:'https://pubmed.ncbi.nlm.nih.gov/36354040/',re:/retatrutid/},
- te:{n:'Testosterona enantato',u:'mg',via:{im:{mv:172.57/24,pk:33.3,tx:'intramuscular: meia-vida média de 7,2 dias, pico em 33 h'},sc:{mv:239.63/24,pk:35.54,tx:'subcutânea: meia-vida média de 10 dias, pico em 36 h'}},f:'estudo de 2015, Sexual Medicine',l:PMC,re:/enant(h)?at/,no:/trembol|trenbol|meten|primobol|drostan|master|estradiol|bolden/},
- tc:{n:'Testosterona cipionato',u:'mg',mv:8,pk:33.3,tx:'meia-vida de cerca de 8 dias (intramuscular); o pico é suposição, igual ao do enantato',f:'bula do cipionato (FDA)',l:DM+'5ca67491-4b30-4a47-af0a-be250215d1f0',re:/cipionat|cypionat|deposteron/,no:/estradiol|trembol|trenbol|bolden|nandrol/},
- tu:{n:'Testosterona undecanoato (injetável)',u:'mg',mv:21,pk:168,tx:'meia-vida média de 18 a 24 dias, pico suposto em 7 dias',f:'J Androl 1998',l:'https://pubmed.ncbi.nlm.nih.gov/9876028/',re:/undecanoat|undecilat|nebido/,no:/bolden|nandrol/},
+ te:{n:'Testosterona enantato',u:'mg',fr:.72,via:{im:{mv:172.57/24,pk:33.3,tx:'intramuscular: meia-vida média de 7,2 dias, pico em 33 h'},sc:{mv:239.63/24,pk:35.54,tx:'subcutânea: meia-vida média de 10 dias, pico em 36 h'}},f:'estudo de 2015, Sexual Medicine',l:PMC,re:/enant(h)?at/,no:/trembol|trenbol|meten|primobol|drostan|master|estradiol|bolden/},
+ tc:{n:'Testosterona cipionato',u:'mg',fr:.70,mv:8,pk:33.3,tx:'meia-vida de cerca de 8 dias (intramuscular); o pico é suposição, igual ao do enantato',f:'bula do cipionato (FDA)',l:DM+'5ca67491-4b30-4a47-af0a-be250215d1f0',re:/cipionat|cypionat|deposteron/,no:/estradiol|trembol|trenbol|bolden|nandrol/},
+ tu:{n:'Testosterona undecanoato (injetável)',u:'mg',fr:.63,mv:21,pk:168,tx:'meia-vida média de 18 a 24 dias, pico suposto em 7 dias',f:'J Androl 1998',l:'https://pubmed.ncbi.nlm.nih.gov/9876028/',re:/undecanoat|undecilat|nebido/,no:/bolden|nandrol/},
+
+ tp:{n:'Testosterona propionato',u:'mg',fr:.84,mv:1,pk:12,tx:'meia-vida de cerca de 1 dia (as fontes vão de 0,8 a 2 dias); o pico é suposição, 12 h',f:'planilha do SteroidPlotter',l:'https://docs.google.com/spreadsheets/d/1Hrbw5eXb8bw1YfZZmBHHS3IY_j95V5DJsc6-piO__Ns/htmlview',re:/propionat/,no:/fenilpropionat|phenylpropionat|nandrol|drostan|master/},
  nd:{n:'Nandrolona decanoato',u:'mg',mv:9.5,pk:48,tx:'meia-vida de 7 a 12 dias, pico entre 30 e 72 h',f:'Bagchus e colegas, JCEM 2005',l:'https://www.doping.nl/filter/doc:6014/',re:/nandrol.*decano|decano.*nandrol|deca.?durabolin/},
  hcg:{n:'hCG',u:'UI',mv:29/24,pk:24,tx:'meia-vida de cerca de 29 h, pico entre 12 e 24 h',f:'bula do Ovidrel (FDA)',l:DM+'a683e58a-63ea-44b8-a326-1a99a537bcf2',re:/\bhcg\b|gonadotro[fp]\w* cori|choriomon|ovidrel|pregnyl/}
 };
@@ -1532,6 +1536,13 @@ function pkK(c,via){
  for(let i=0;i<80;i++){const k=(a+b)/2;if(tm(k)>p.pk)a=k;else b=k}
  return pkMemo[id]={ke,ka:(a+b)/2,pk:p.pk};
 }
+/* Escala em ng/dL para os ésteres de testosterona.
+   Dois passos: (1) cada 100 mg do éster têm fr mg de testosterona (razão entre as massas moleculares, o mesmo
+   valor que a planilha do SteroidPlotter chama de bioavailability); (2) a testosterona que entra na circulação
+   é dividida por uma depuração fixa. DEP foi calibrada para 75 mg de enantato por semana caírem em 553 ng/dL,
+   a média medida na bula do Xyosted (75 mg semanais, subcutâneo). Não é um valor publicado: é um ajuste de escala. */
+const DEP=1395, XY='https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=8a3d204c-be26-49e0-8599-0ac12a272e81';
+const ngdl=(taxaH,fr)=>taxaH*24*fr/DEP*1e5;
 /* Quanto resta de uma dose, h horas depois (um compartimento, absorção de primeira ordem) */
 const pkResta=(d,h,k)=>h<=0?0:d*k.ka/(k.ka-k.ke)*(Math.exp(-k.ke*h)-Math.exp(-k.ka*h));
 /* Dose registrada convertida para a unidade da substância; null quando não dá para converter */
@@ -1551,7 +1562,9 @@ function pkSerie(m,ate){
  const reais=D.length,du=doseEm(m,c.u);
  if(reais&&du)previstas(m,ate).forEach(q=>{if(q.st==='p')D.push({t:Math.max(q.t,now),d:du,k:pkK(c,m.via),prev:true})});
  D.sort((a,b)=>a.t-b.t);
- return{m,id,c,D,reais,fora,est,em:t=>D.reduce((s,o)=>s+(o.t<t?pkResta(o.d,(t-o.t)/HOUR,o.k):0),0)};
+ const em=t=>D.reduce((s,o)=>s+(o.t<t?pkResta(o.d,(t-o.t)/HOUR,o.k):0),0);
+ const tx=t=>D.reduce((s,o)=>s+(o.t<t?o.k.ke*pkResta(o.d,(t-o.t)/HOUR,o.k):0),0);
+ return{m,id,c,D,reais,fora,est,u:c.fr?'ng/dL':c.u,em:c.fr?(t=>ngdl(tx(t),c.fr)):em};
 }
 const HORIZ={'7':3,'30':10,'3m':30,'6m':45,'':30};
 function renderPk(){
@@ -1561,18 +1574,19 @@ function renderPk(){
  const todas=ms.map((m,i)=>({m,cor:PKC[i%PKC.length],s:pkSerie(m,ate)}));
  if(document.activeElement!==sel){sel.innerHTML='<option value="">Todos (comparar formatos)</option>'+ms.map(m=>'<option value="'+esc(m.id)+'">'+esc(m.nome)+'</option>').join('');sel.value=ui.pkMed||''}
  const vis=todas.filter(x=>!ui.pkMed||x.m.id===ui.pkMed),com=vis.filter(x=>x.s&&x.s.reais);
- $('pkSub').textContent=ui.pkMed?'Quantidade estimada no corpo, somando as doses. As linhas finas são cada dose sozinha.':'Cada linha é um medicamento, em % do maior valor dele no período. Escolha um medicamento para ver a quantidade.';
+ $('pkSub').textContent=ui.pkMed?(com[0]&&com[0].s.c.fr?'Nível estimado no sangue, somando as doses. As linhas finas são cada dose sozinha. Escala demonstrativa: veja o “i”.':'Quantidade estimada no corpo, somando as doses. As linhas finas são cada dose sozinha.'):'Cada linha é um medicamento, em % do maior valor dele no período. Escolha um medicamento para ver a quantidade.';
  pkDraw(com,per,now,ate);
  if(document.activeElement&&document.activeElement.closest('#pkList'))return;
  $('pkList').innerHTML=vis.length?vis.map(({m,cor,s})=>{
   const ins=INSUL.test(semAc(m.nome)),id=esc(m.id);
-  let h='<div class="pkC"><div class="t">'+(s&&s.reais?'<span class="dot" style="background:'+cor+'"></span>':'')+'<span>'+esc(m.nome)+'</span>'+(s&&s.reais?'<span>~'+pkN(s.em(now))+' '+s.c.u+'</span>':'')+'</div>';
+  let h='<div class="pkC"><div class="t">'+(s&&s.reais?'<span class="dot" style="background:'+cor+'"></span>':'')+'<span>'+esc(m.nome)+'</span>'+(s&&s.reais?'<span>~'+pkN(s.em(now))+' '+s.u+'</span>':'')+'</div>';
   if(ins)return h+'<div class="small">Sem curva: insulina fica fora deste gráfico por segurança.</div></div>';
   if(!s)h+='<div class="small">Sem curva: '+(m.sub==='nao'?'você escolheu não mostrar.':'não tenho uma meia-vida confiável para este nome. Se for uma das substâncias abaixo, escolha na lista.')+'</div>';
   else{
    const p=parVia(s.c,m.via);
    h+='<div class="small">'+(s.reais?'Estimativa para agora, com '+nAp(s.reais,'dose registrada','doses registradas')+(s.est?' ('+nAp(s.est,'com data estimada','com data estimada')+')':'')+'.':'Sem dose registrada ainda. A curva aparece depois da primeira aplicação.')+(s.fora?' '+nAp(s.fora,'dose ficou','doses ficaram')+' de fora porque a unidade não converte para '+s.c.u+'.':'')+'</div>'+
-    '<div class="small mute">'+esc(s.c.n)+', '+esc(p.tx)+'. Fonte: <a href="'+s.c.l+'" target="_blank" rel="noopener">'+esc(s.c.f)+'</a>.</div>';
+    '<div class="small mute">'+esc(s.c.n)+', '+esc(p.tx)+'. Fonte: <a href="'+s.c.l+'" target="_blank" rel="noopener">'+esc(s.c.f)+'</a>.'+
+    (s.c.fr?' Em ng/dL: cada 100 mg têm '+fmtN(s.c.fr*100,0)+' mg de testosterona, e a escala está ajustada pela <a href="'+XY+'" target="_blank" rel="noopener">bula do Xyosted</a>.':'')+'</div>';
   }
   const au=subAuto(m);
   return h+'<label class="small">Substância usada na conta<select data-sub="'+id+'"><option value="">'+(au?'Pelo nome: '+esc(SUBS[au].n):'Nenhuma pelo nome')+'</option>'+Object.keys(SUBS).map(k=>'<option value="'+k+'"'+(m.sub===k?' selected':'')+'>'+esc(SUBS[k].n)+'</option>').join('')+'<option value="nao"'+(m.sub==='nao'?' selected':'')+'>Não mostrar curva</option></select></label></div>';
@@ -1592,17 +1606,18 @@ function pkDraw(com,per,now,ate){
   return{...x,p,mx:Math.max(...p.map(q=>q[1]),1e-9)};
  });
  const mx=um?linhas[0].mx:100,raw=mx/4,b10=Math.pow(10,Math.floor(Math.log10(raw))),st=[1,2,2.5,5,10].map(v=>v*b10).find(v=>v>=raw-1e-12),hi=Math.ceil(mx/st-1e-9)*st;
- const Y=v=>T+(hi-v)/hi*(Ht-T-B),u=um?' '+linhas[0].s.c.u:'%';
+ const Y=v=>T+(hi-v)/hi*(Ht-T-B);
  let g='';
  for(let i=0;i*st<=hi+st*1e-6;i++){const v=i*st;g+='<line class="gridl" x1="'+L+'" x2="'+(Wd-Rm)+'" y1="'+Y(v)+'" y2="'+Y(v)+'"/><text class="axt" x="'+(L-6)+'" y="'+(Y(v)+4)+'" text-anchor="end">'+fmtN(v,3)+(um?'':'%')+'</text>'}
- if(um)g+='<text class="axt" x="'+(L-6)+'" y="12" text-anchor="end">'+linhas[0].s.c.u+'</text>';
+ if(um)g+='<text class="axt" x="'+(L-6)+'" y="12" text-anchor="end">'+linhas[0].s.u+'</text>';
  [t0,t0+(t1-t0)/3,t0+(t1-t0)*2/3,t1].forEach((t,i)=>g+='<text class="axt" x="'+X(t)+'" y="'+(Ht-8)+'" text-anchor="'+(i===0?'start':i===3?'end':'middle')+'">'+new Date(t).toLocaleDateString('pt-BR',{day:'2-digit',month:'2-digit'})+'</text>');
  g+='<line x1="'+X(now)+'" x2="'+X(now)+'" y1="'+T+'" y2="'+(Ht-B)+'" style="stroke:var(--mute)" stroke-dasharray="3 3"/><text class="axt" x="'+X(now)+'" y="13" text-anchor="middle">hoje</text>';
  const path=(pp,f)=>'M'+pp.map(q=>X(q[0]).toFixed(1)+' '+Y(f(q[1])).toFixed(1)).join('L');
  linhas.forEach(l=>{
   const f=v=>um?v:v/l.mx*100;
-  if(um)l.s.D.filter(o=>!o.prev&&(o.t>=t0||pkResta(o.d,(t0-o.t)/HOUR,o.k)>l.mx*.01)).slice(-40).forEach(o=>{
-   const a=Math.max(t0,o.t),pp=[];for(let i=0;i<=80;i++){const t=a+(t1-a)*Math.pow(i/80,2);pp.push([t,pkResta(o.d,(t-o.t)/HOUR,o.k)])}
+  const uni=o=>{const q=pkResta(o.d,Math.max(0,(t0-o.t)/HOUR),o.k);return l.s.c.fr?ngdl(o.k.ke*q,l.s.c.fr):q};
+  if(um)l.s.D.filter(o=>!o.prev&&(o.t>=t0||uni(o)>l.mx*.01)).slice(-40).forEach(o=>{
+   const a=Math.max(t0,o.t),pp=[];for(let i=0;i<=80;i++){const t=a+(t1-a)*Math.pow(i/80,2);const q=pkResta(o.d,(t-o.t)/HOUR,o.k);pp.push([t,l.s.c.fr?ngdl(o.k.ke*q,l.s.c.fr):q])}
    g+='<path d="'+path(pp,f)+'" fill="none" style="stroke:'+l.cor+'" stroke-width="1" opacity=".3"/>'});
   g+='<path d="'+path(l.p.filter(q=>q[0]<=now),f)+'" fill="none" style="stroke:'+l.cor+'" stroke-width="2.5" stroke-linejoin="round"/>'+
    '<path d="'+path(l.p.filter(q=>q[0]>=now),f)+'" fill="none" style="stroke:'+l.cor+'" stroke-width="2" stroke-dasharray="5 4" opacity=".75"/>';
@@ -1613,7 +1628,7 @@ function pkDraw(com,per,now,ate){
  const svg=box.querySelector('svg'),tip=box.querySelector('.pkTip'),cr=box.querySelector('.cr');
  const show=e=>{const q=svg.getBoundingClientRect(),k=Wd/q.width,x=Math.min(Math.max((e.clientX-q.left)*k,L),Wd-Rm),t=t0+(x-L)/(Wd-L-Rm)*(t1-t0);ui.pkOn=true;
   cr.setAttribute('x1',x);cr.setAttribute('x2',x);cr.style.display='';
-  tip.innerHTML='<b>'+esc(fmt(t))+'</b>'+(t>now?' · projeção':'')+linhas.map(l=>'<br>'+(um?'':esc(l.m.nome)+': ')+'~'+pkN(l.s.em(t))+' '+l.s.c.u).join('');
+  tip.innerHTML='<b>'+esc(fmt(t))+'</b>'+(t>now?' · projeção':'')+linhas.map(l=>'<br>'+(um?'':esc(l.m.nome)+': ')+'~'+pkN(l.s.em(t))+' '+l.s.u).join('');
   tip.style.display='block';const esq=x>Wd/2;tip.style.left=esq?(L/k+8)+'px':'auto';tip.style.right=esq?'auto':'14px'};
  const hide=()=>{ui.pkOn=false;tip.style.display='none';cr.style.display='none'};
  svg.addEventListener('pointermove',show);svg.addEventListener('pointerdown',show);svg.addEventListener('pointerleave',hide);
