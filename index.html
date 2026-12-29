@@ -52,14 +52,31 @@ input[type=datetime-local]{font-size:16px}
 .ag .row>div{grid-column:1/-1}
 @media(max-width:480px){#mForm .row:has(#mSer){grid-template-columns:minmax(0,1fr)}}
 select{text-overflow:ellipsis;padding-right:28px}
-nav.tabs{-webkit-mask-image:linear-gradient(90deg,transparent 0,#000 10px,#000 calc(100% - 24px),transparent);mask-image:linear-gradient(90deg,transparent 0,#000 10px,#000 calc(100% - 24px),transparent);padding-inline:6px}
-@media(max-width:480px){nav.tabs button{padding:6px 11px;font-size:15px}#inicioBtn{padding:6px 10px 6px 8px;font-size:15px}.tag{white-space:normal}}
+@media(max-width:480px){#inicioBtn{padding:6px 10px 6px 8px;font-size:15px}.tag{white-space:normal}}
 input[readonly]{background:var(--field);color:var(--ink)}
-nav.tabs{display:flex;gap:4px;overflow-x:auto;scrollbar-width:none;flex:1}
-nav.tabs::-webkit-scrollbar{display:none}
-nav.tabs button{flex:none;min-height:40px;padding:6px 14px;border-radius:99px;background:transparent;font-weight:700;color:var(--ink)}
-@media(hover:hover){nav.tabs button:hover{background:var(--field)}}
-nav.tabs button[aria-current=page]{background:var(--ink);color:var(--bg)}
+#top .bar{display:grid;grid-template-columns:minmax(max-content,1fr) minmax(0,auto) minmax(max-content,1fr);padding-inline:max(3vw,10px)}
+#inicioBtn{justify-self:start}
+#telaNome{font-size:18px;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#telaNome span{color:var(--red)}
+.ico{width:44px;height:44px;padding:0;display:grid;place-items:center;background:transparent;border-radius:12px}.ico svg{width:26px;height:26px}
+#menuBtn{justify-self:end}
+/* Menu lateral flutuante */
+#menu{position:fixed;inset:calc(10px + env(safe-area-inset-top,0px)) calc(10px + env(safe-area-inset-right,0px)) auto auto;margin:0;width:min(290px,calc(100vw - 64px));max-height:calc(100dvh - 20px - env(safe-area-inset-top,0px) - env(safe-area-inset-bottom,0px));padding:8px 12px 14px;border:0;border-radius:20px;background:var(--card);color:var(--ink);box-shadow:0 14px 44px rgba(20,34,74,.28);overflow-y:auto;overscroll-behavior:contain}
+#menu[open]{animation:menuIn .2s ease-out}
+@keyframes menuIn{from{opacity:0;transform:translateX(28px)}to{opacity:1;transform:none}}
+#menu::backdrop{background:rgba(20,34,74,.42)}
+html:has(#menu[open]){overflow:hidden}
+.mTop{display:flex;align-items:center;justify-content:space-between;padding-left:12px}
+#menu h2{font-size:14px;font-weight:600;line-height:1.3;color:var(--mute);margin:10px 12px 2px}
+#menu nav button{display:flex;align-items:center;gap:12px;width:100%;min-height:44px;padding:8px 12px;background:transparent;text-align:left;border-radius:12px}
+#menu nav svg{width:21px;height:21px;flex:none}
+@media(hover:hover){#menu nav button:hover,.ico:hover{background:var(--field)}}
+#menu nav button[aria-current=page]{background:var(--ink);color:var(--bg)}
+/* Registrar sempre a um toque */
+#fab{position:fixed;right:calc(16px + env(safe-area-inset-right,0px));bottom:calc(16px + env(safe-area-inset-bottom,0px));z-index:7;min-height:52px;padding:10px 20px 10px 15px;border-radius:99px;display:flex;align-items:center;gap:7px;box-shadow:0 6px 20px rgba(20,34,74,.28)}
+#fab svg{width:22px;height:22px}
+body.temFab .pg.on{padding-bottom:calc(92px + env(safe-area-inset-bottom,0px))}
+body.temFab #toast{bottom:calc(80px + env(safe-area-inset-bottom,0px))}
+body:has(input:not([type=checkbox]):not([type=radio]):focus,textarea:focus) #fab{display:none}
 body:not(.escolha) .pg{display:none}
 body:not(.escolha) .pg.on{display:block;min-height:calc(100vh - 54px)}
 .pg.on{animation:entra .18s ease-out}
@@ -273,11 +290,28 @@ legend{font-weight:800;padding:0 6px}
  <div id="alert" role="alert"><span id="alertTxt"></span><button type="button" id="alertGo">Registrar</button></div>
  <div class="bar">
   <button type="button" id="inicioBtn" aria-label="Ir para a tela inicial"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V20h5v-6h4v6h5V9.5"/></svg>Início</button>
-  <nav class="tabs" id="tabs" aria-label="Seções">
-   <button type="button" data-tab="agenda">Agenda</button><button type="button" data-tab="registrar">Registrar</button><button type="button" data-tab="remedios">Medicamentos</button><button type="button" data-tab="exames">Exames</button><button type="button" data-tab="peso">Peso</button><button type="button" data-tab="graficos">Gráficos</button><button type="button" data-tab="historico">Histórico</button><button type="button" data-tab="notif">Notificações</button><button type="button" data-tab="avisos">Avisos</button>
-  </nav>
+  <span id="telaNome"></span>
+  <button type="button" id="menuBtn" class="ico" aria-label="Abrir menu" aria-haspopup="dialog"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6.5h16M4 12h16M4 17.5h16"/></svg></button>
  </div>
 </div>
+<dialog id="menu" aria-label="Menu">
+ <div class="mTop"><span class="brand">Via<span>ly</span></span><button type="button" class="ico" id="menuX" aria-label="Fechar menu"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+ <nav aria-label="Seções">
+  <h2>Dia a dia</h2>
+  <button type="button" data-tab="agenda"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15.5" rx="2.5"/><path d="M3.5 10h17M8 3v4M16 3v4"/></svg>Agenda</button>
+  <button type="button" data-tab="registrar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M12 8v8M8 12h8"/></svg>Registrar</button>
+  <button type="button" data-tab="remedios"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 3.5h8M9.5 3.5V7L7 9.5V19a1.5 1.5 0 0 0 1.5 1.5h7A1.5 1.5 0 0 0 17 19V9.5L14.5 7V3.5M7 13h10"/></svg>Medicamentos</button>
+  <h2>Acompanhamento</h2>
+  <button type="button" data-tab="peso"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="3.5" width="17" height="17" rx="3.5"/><path d="M7.5 10.5a6 6 0 0 1 9 0M12 12.5l2-3.2"/></svg>Peso</button>
+  <button type="button" data-tab="exames"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 3.5h6M10 3.5v6L5 18a1.7 1.7 0 0 0 1.5 2.5h11A1.7 1.7 0 0 0 19 18l-5-8.5v-6M7.5 15h9"/></svg>Exames</button>
+  <button type="button" data-tab="graficos"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 4v16h16"/><path d="M7.5 15.5l4-5 3 2.5 4.5-6"/></svg>Gráficos</button>
+  <button type="button" data-tab="historico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8.5 6.5H20M8.5 12H20M8.5 17.5H20M4 6.5h.01M4 12h.01M4 17.5h.01"/></svg>Histórico</button>
+  <h2>Ajustes</h2>
+  <button type="button" data-tab="notif"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 16.5V11a6 6 0 0 1 12 0v5.5l1.5 1.5h-15zM10 20.5h4"/></svg>Notificações</button>
+  <button type="button" data-tab="avisos"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M12 11v5M12 8h.01"/></svg>Avisos</button>
+ </nav>
+</dialog>
+<button type="button" id="fab" class="pri" data-go="registrar" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>Registrar</button>
 <div id="swipe" aria-hidden="true">‹</div>
 
 <section class="band hero pg" id="inicio">
@@ -377,7 +411,7 @@ legend{font-weight:800;padding:0 6px}
 <section class="band pg" id="agenda" style="background:var(--field)">
  <div class="wrap">
   <h2>Agenda</h2>
-  <p class="mute small">O que já foi aplicado e o que está previsto. Toque num dia para ver os detalhes. Os lembretes ficam na aba <b>Notificações</b>.</p>
+  <p class="mute small">O que já foi aplicado e o que está previsto. Toque num dia para ver os detalhes. Os lembretes ficam na tela <b>Notificações</b>.</p>
   <div id="calBox">
    <div class="calEsq">
     <div class="calBar"><select id="calMed" aria-label="Medicamento mostrado no calendário"></select><button type="button" id="calHoje">Hoje</button></div>
@@ -611,7 +645,7 @@ legend{font-weight:800;padding:0 6px}
    <li>IMC é só informativo e usa as faixas gerais para adultos. A meta de peso é sua; combine com o profissional.</li>
   </ol>
   <h3 style="margin-top:20px">Lembretes e o que só um app nativo resolveria</h3>
-  <p style="max-width:70ch">Esta é uma versão de teste instalável (PWA). Ela funciona sem internet depois da primeira abertura, mas um app da web não consegue garantir alarme com o celular bloqueado ou o app fechado. Para não esquecer nenhuma dose, use o arquivo de lembretes da aba Notificações: quem toca o alarme é a agenda do próprio celular. O aviso do app aparece só enquanto ele está aberto ou acabou de ir para segundo plano. Notificação garantida fica para a versão de loja (App Store).</p>
+  <p style="max-width:70ch">Esta é uma versão de teste instalável (PWA). Ela funciona sem internet depois da primeira abertura, mas um app da web não consegue garantir alarme com o celular bloqueado ou o app fechado. Para não esquecer nenhuma dose, use o arquivo de lembretes da tela Notificações: quem toca o alarme é a agenda do próprio celular. O aviso do app aparece só enquanto ele está aberto ou acabou de ir para segundo plano. Notificação garantida fica para a versão de loja (App Store).</p>
   <p style="max-width:70ch">Os dados de cada usuário (nome, nascimento, peso, altura, medicamentos e aplicações) ficam só neste aparelho. Nada é enviado para servidor nenhum, nem para quem fez o app. Por isso cada pessoa da família usa o próprio celular, e trocar de aparelho exige restaurar a cópia de segurança.</p>
   <p class="small" id="mode2" style="opacity:.8"></p>
  </div>
@@ -729,7 +763,7 @@ async function delMany(k,ids){
 }
 function setMode(m){
  mode=m;
- const t={local:'Os dados ficam só neste aparelho e não vão para nenhum servidor. Faça uma cópia de segurança (aba Histórico) de vez em quando: apagar o app ou os dados do navegador apaga o histórico.'}[m]||'';
+ const t={local:'Os dados ficam só neste aparelho e não vão para nenhum servidor. Faça uma cópia de segurança (tela Histórico) de vez em quando: apagar o app ou os dados do navegador apaga o histórico.'}[m]||'';
  $('mode').textContent=t;$('mode2').textContent='Armazenamento: '+t;$('pMode').textContent='Onde ficam os dados: '+t+' Eles só servem para este app.';
 }
 setMode('local');
@@ -1318,13 +1352,14 @@ $('pList').addEventListener('click',async e=>{
 });
 $('trocar').addEventListener('click',()=>{ui.stack=[];ui.perfil=null;LS.set('ap.perfilAtual',null);render();window.scrollTo(0,0)});
 
-/* ---------- Navegação por abas ---------- */
+/* ---------- Navegação: Início, menu lateral e + Registrar ---------- */
 const TABS=['inicio','agenda','registrar','remedios','exames','peso','graficos','historico','notif','avisos'];
 function showTab(dir){
  document.querySelectorAll('.pg').forEach(s=>{const on=s.id===ui.tab;s.classList.toggle('on',on);if(on&&dir){s.classList.remove('volta');if(dir==='back'){void s.offsetWidth;s.classList.add('volta')}}});
- const nav=$('tabs');let cur=null;
- nav.querySelectorAll('button').forEach(b=>{const on=b.dataset.tab===ui.tab;if(on){b.setAttribute('aria-current','page');cur=b}else b.removeAttribute('aria-current')});
- if(cur&&(dir||!ui.tabScrolled)){const nr=nav.getBoundingClientRect(),cr=cur.getBoundingClientRect();nav.scrollTo({left:nav.scrollLeft+cr.left-nr.left-nr.width/2+cr.width/2,behavior:dir?'smooth':'auto'});ui.tabScrolled=1}
+ let nome='';
+ $('menu').querySelectorAll('[data-tab]').forEach(b=>{if(b.dataset.tab===ui.tab){b.setAttribute('aria-current','page');nome=b.textContent}else b.removeAttribute('aria-current')});
+ if(nome)$('telaNome').textContent=nome;else $('telaNome').innerHTML='Via<span>ly</span>';
+ const fab=ui.tab!=='registrar';$('fab').hidden=!fab;document.body.classList.toggle('temFab',fab&&!!P());
  if(ui.tab==='inicio')$('inicioBtn').setAttribute('aria-current','page');else $('inicioBtn').removeAttribute('aria-current');
  if(ui.tab==='peso')drawChart();
  if(ui.tab==='graficos')renderPk();
@@ -1338,7 +1373,13 @@ function go(t,back){
  window.scrollTo(0,back?(ui.pos[t]||0):0);
 }
 function voltar(){if(!ui.stack.length)return false;go(ui.stack.pop(),true);return true}
-$('tabs').addEventListener('click',e=>{const b=e.target.closest('button[data-tab]');if(b)go(b.dataset.tab)});
+$('menuBtn').addEventListener('click',()=>{if(!$('menu').open){$('menu').showModal();$('menu').scrollTop=0}});
+$('menuX').addEventListener('click',()=>$('menu').close());
+$('menu').addEventListener('click',e=>{
+ const b=e.target.closest('[data-tab]');if(b){$('menu').close();go(b.dataset.tab);return}
+ if(e.target!==$('menu'))return;
+ const r=$('menu').getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)$('menu').close();
+});
 $('inicioBtn').addEventListener('click',()=>go('inicio'));
 document.addEventListener('click',e=>{
  const g=e.target.closest('[data-go]');if(g){go(g.dataset.go);return}
@@ -1353,7 +1394,7 @@ addEventListener('keydown',e=>{if(e.altKey&&e.key==='ArrowLeft'&&voltar())e.prev
   sw=null;
   if(document.body.classList.contains('escolha')||!ui.stack.length||e.touches.length!==1)return;
   const t=e.touches[0];if(t.clientX>Math.min(48,innerWidth*.12))return;
-  if(e.target.closest('input,select,textarea,#map,.chartBox,#tabs'))return;
+  if(e.target.closest('input,select,textarea,#map,.chartBox,#menu'))return;
   sw={x:t.clientX,y:t.clientY,t:Date.now(),on:false,dx:0};
  },{passive:true});
  addEventListener('touchmove',e=>{
@@ -1393,7 +1434,7 @@ $('wPer').addEventListener('click',e=>{const b=e.target.closest('button[data-p]'
 /* Quanto do caminho até a meta já foi feito, em % */
 const pctMeta=(ini,kg,meta)=>ini!==meta?Math.max(0,Math.min(100,(ini-kg)/(ini-meta)*100)):(Math.abs(kg-meta)<.05?100:0);
 function renderFaixa(w){
- const pf=P(),bt='<button type="button" data-go="peso" aria-label="Abrir a aba Peso">'+svgI('<path d="M9 5l7 7-7 7"/>')+'</button>';
+ const pf=P(),bt='<button type="button" data-go="peso" aria-label="Abrir a tela Peso">'+svgI('<path d="M9 5l7 7-7 7"/>')+'</button>';
  if(!w.length){$('hFx').innerHTML='<p>Nenhum peso registrado ainda</p>'+bt;return}
  const ini=w[0].kg,kg=w[w.length-1].kg,meta=num(pf.meta),d=kg-ini,c=(t,v)=>'<div><dt>'+t+'</dt><dd>'+v+'</dd></div>';
  let h='<dl>'+c('Peso atual',fmtN(kg,1)+' kg')+c('Início',fmtN(ini,1))+c(d<-.049?'Perdido':d>.049?'Ganho':'Variação',fmtN(Math.abs(d),1))+c('Meta',meta>0?fmtN(meta,1):'–')+'</dl>'+bt;
@@ -1923,7 +1964,7 @@ instUI();
 const temNotif='Notification' in window;
 function pcUI(){
  const t=$('pcTxt'),b=$('pcBtn');b.hidden=true;
- if(!temNotif){t.textContent=ios&&!standalone?'No iPhone, os avisos só funcionam com o Vialy instalado na tela de início (veja a aba Início). Use também o arquivo de lembretes, ao lado.':'Este navegador não mostra avisos. Use o arquivo de lembretes, ao lado.';return}
+ if(!temNotif){t.textContent=ios&&!standalone?'No iPhone, os avisos só funcionam com o Vialy instalado na tela de início (veja a tela Início). Use também o arquivo de lembretes, ao lado.':'Este navegador não mostra avisos. Use o arquivo de lembretes, ao lado.';return}
  const p=Notification.permission;
  if(p==='granted')t.textContent='Ligado. Enquanto o Vialy estiver aberto ou recém-minimizado, o celular avisa 15 minutos antes e na hora. Com o app fechado não há aviso: para isso use o arquivo de lembretes, ao lado.';
  else if(p==='denied')t.textContent='Os avisos foram bloqueados. Para ligar, permita notificações para o Vialy nos ajustes do celular ou do navegador.';
