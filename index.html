@@ -244,7 +244,6 @@ legend{font-weight:800;padding:0 6px}
 .hoje h3{margin:0 0 4px}
 .hi{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px 12px;align-items:center;padding:10px 0;border-top:1px solid var(--line)}
 .hi .ok{color:#2b6a52;font-weight:800}
-.quick{grid-column:1/-1;background:var(--field);border-radius:12px;padding:12px 14px;display:grid;gap:8px}
 .btns{display:flex;gap:8px;flex-wrap:wrap}
 /* Registrar: data, atalhos de dose e unidade */
 #fReg{gap:20px}
@@ -772,7 +771,7 @@ const rdTxt=(vol,id)=>{const s=SY[serId(id)];return s.pronta?fmtN(vol,3)+' mL':s
 /* ---------- Estado e armazenamento ---------- */
 const LS={get(k,d){try{const v=JSON.parse(localStorage.getItem(k));return v??d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
 const S={exames:LS.get('ap.exames',[]),pesos:LS.get('ap.pesos',[]),meds:LS.get('ap.meds',[]),entries:LS.get('ap.entries',[]),perfis:LS.get('ap.perfis',[]),cfg:LS.get('ap.cfg',{id:'cfg',kind:'cfg',minDias:7})};
-const ui={tab:'inicio',stack:[],pos:{},region:null,quick:null,editMed:null,histN:20,undo:null,perfil:LS.get('ap.perfilAtual',null),editPerfil:null,delPerfil:null};
+const ui={tab:'inicio',stack:[],pos:{},region:null,editMed:null,histN:20,undo:null,perfil:LS.get('ap.perfilAtual',null),editPerfil:null,delPerfil:null};
 let db=null,uid=null,mode='local';ui.foto=null;ui.histMais={};
 const saveLocal=()=>{LS.set('ap.exames',S.exames);LS.set('ap.perfis',S.perfis);LS.set('ap.pesos',S.pesos);LS.set('ap.meds',S.meds);LS.set('ap.entries',S.entries);LS.set('ap.cfg',S.cfg)};
 const col=k=>k==='entries'?db.collection('data/users/'+uid):db.collection('data/users/'+uid+'/lists/meds');
@@ -1315,7 +1314,7 @@ function pausar(m){
   const n={...m,pausas:l,prox:m.prox>agora?m.prox:null};put('meds',n);const t=nextFor(n).ts;
   toast(m.nome+' retomado. '+(t?'Próxima: '+fmt(t)+'.':'Registre uma aplicação ou marque o horário na Agenda.'),desfaz);
  }else{
-  l.push({de:agora,ate:null});if(ui.quick===m.id)ui.quick=null;put('meds',{...m,pausas:l});
+  l.push({de:agora,ate:null});put('meds',{...m,pausas:l});
   toast(m.nome+' pausado. O histórico continua guardado.',desfaz);
  }
 }
@@ -1886,7 +1885,7 @@ $('pkPer').addEventListener('click',e=>{const b=e.target.closest('button[data-p]
 $('pkMed').addEventListener('change',()=>{ui.pkMed=$('pkMed').value;$('pkMed').blur();renderPk()});
 $('pkList').addEventListener('change',e=>{const q=e.target.closest('select[data-sub]');if(!q)return;const m=S.meds.find(x=>x.id===q.dataset.sub);if(!m)return;const v=q.value;q.blur();put('meds',{...m,sub:v||null});renderPk()});
 
-/* ---------- Hoje: o que falta registrar e registro em um toque ---------- */
+/* ---------- Hoje: o que falta registrar ---------- */
 function doseHoje(m){
  const h0=new Date();h0.setHours(0,0,0,0);const a=h0.getTime(),b=a+DAY;
  const feitas=S.entries.filter(x=>x.medId===m.id&&!x.est&&x.ts>=a&&x.ts<b).sort((x,y)=>x.ts-y.ts);
@@ -1906,34 +1905,17 @@ function renderHoje(){
  if(!l.length)h+='<p class="small mute" style="margin:0">Nada marcado para hoje. A agenda mostra as próximas datas.</p>';
  h+=l.map(({m,d})=>{
   const pend=d.prev[d.feitas.length],atras=pend&&pend<now;
-  const quick=ui.quick===m.id;
   return '<div class="hi"><div><b>'+esc(m.nome)+'</b>'+(d.falta?'':' <span class="ok">✓ feito</span>')+
    '<br><span class="small'+(atras?' due':'')+'">'+(d.falta?(pend?(atras?'Estava para '+horaBR(pend):'Às '+horaBR(pend)):'Pendente'):'Registrado às '+horaBR(d.feitas[d.feitas.length-1].ts))+
    (d.prev.length>1?' · '+d.feitas.length+' de '+d.prev.length+' hoje':'')+'</span></div>'+
-   (d.falta?'<button type="button" class="pri" data-hj="'+esc(m.id)+'">Registrar</button>':'<button type="button" class="ghost" data-hj="'+esc(m.id)+'">Mais uma</button>')+
-   (quick?quickHTML(m):'')+'</div>';
+   (d.falta?'<button type="button" class="pri" data-hj="'+esc(m.id)+'">Registrar</button>':'<button type="button" class="ghost" data-hj="'+esc(m.id)+'">Mais uma</button>')+'</div>';
  }).join('');
  box.innerHTML=h;
 }
-function quickHTML(m){
- const d=daMed(m),sg=suggest(d.via),r=calc(d.dose,d.doseU,d.conc,d.concU,d.ser,d.po);
- if(!(d.dose>0)||!r||r.need||!isFinite(r.vol))return'<div class="quick"><span class="small">Falta a dose usual ou a concentração no cadastro deste medicamento para registrar em um toque.</span><div class="btns"><button type="button" class="ghost" data-qx="1">Fechar</button><button type="button" class="pri" data-qf="'+esc(m.id)+'">Abrir formulário</button></div></div>';
- return '<div class="quick"><div class="small"><b>'+fmtN(d.dose,3)+' '+UN[d.doseU]+'</b> · '+esc(rdTxt(r.vol,d.ser))+' · '+VIA[d.via]+'<br>Região sugerida: <b>'+esc(sg?sg.n:'escolha no formulário')+'</b></div>'+
- '<div class="btns"><button type="button" class="pri" data-qs="'+esc(m.id)+'"'+(sg?'':' disabled')+'>Confirmar agora</button><button type="button" class="ghost" data-qf="'+esc(m.id)+'">Mudar algo</button><button type="button" class="ghost" data-qx="1">Fechar</button></div></div>';
-}
+/* Abre o Registrar já com o medicamento e a região sugerida: a seringa aparece antes de salvar */
 $('hoje').addEventListener('click',e=>{
- const b=e.target.closest('button');if(!b)return;
- if(b.dataset.hj){ui.quick=ui.quick===b.dataset.hj?null:b.dataset.hj;renderHoje();return}
- if(b.dataset.qx){ui.quick=null;renderHoje();return}
- if(b.dataset.qf){ui.quick=null;goReg(b.dataset.qf);return}
- if(b.dataset.qs){
-  const m=M().find(x=>x.id===b.dataset.qs);if(!m)return;
-  const d=daMed(m),sg=suggest(d.via);if(!sg)return;
-  put('entries',novaAplic(m,{...d,ts:Date.now(),regiao:sg.id}));
-  if(m.prox&&m.prox<=Date.now()+HOUR)put('meds',{...m,prox:null});
-  ui.quick=null;
-  const n=nextFor(m);toast('Registrado: '+m.nome+' em '+sg.n+'.'+(n.ts?' Próxima: '+fmt(n.ts)+'.':''));
- }
+ const b=e.target.closest('button[data-hj]');if(!b)return;
+ poeData('fWhen');goReg(b.dataset.hj);const s=suggest(curVia());if(s)pick(s.id);
 });
 /* ---------- Exames periódicos ---------- */
 const exProx=x=>x.ult?new Date(x.ult+'T08:00:00').getTime()+(x.meses||0)*30.44*DAY:null;
