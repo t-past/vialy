@@ -134,7 +134,7 @@ button.del{background:transparent;color:var(--red);padding:8px 10px}
 .item{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px 12px;padding:12px 0;border-bottom:1px solid var(--line)}
 .item>*{min-width:0}
 .item>div:first-child{flex:1 1 min(100%,240px)}
-.item>.btns,.item>button{flex:0 0 auto}
+.item>.btns,.item>button{flex:0 0 auto;max-width:100%}
 .item b{font-size:17px}
 .due{color:var(--red);font-weight:800}
 .agenda{display:grid;gap:14px}
@@ -246,6 +246,28 @@ legend{font-weight:800;padding:0 6px}
 .hi .ok{color:#2b6a52;font-weight:800}
 .quick{grid-column:1/-1;background:var(--field);border-radius:12px;padding:12px 14px;display:grid;gap:8px}
 .btns{display:flex;gap:8px;flex-wrap:wrap}
+/* Cadastro de medicamento em blocos */
+.mf{gap:16px}.mf .cx,.mf fieldset{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:18px 16px;display:grid;gap:18px;margin:0}
+.mf legend{float:left;width:100%;padding:0;font-size:17px}
+.mf .lb,.mf .cx>label{font-weight:700;font-size:16px}.mf .lb{margin-bottom:6px}.mf .cx>label{gap:6px}
+.mf .op{font-weight:400;color:var(--mute)}
+.mf ::placeholder{color:var(--mute);opacity:.85;font-weight:400}
+.sg{display:flex;background:var(--field);border-radius:99px;padding:4px}
+.sg label{flex:1 1 auto;display:grid;place-items:center;min-height:44px;padding:6px 4px;border-radius:99px;cursor:pointer;color:var(--mute);font-weight:600}
+.sg input{position:absolute;opacity:0;width:1px;height:1px;min-height:0;padding:0}
+.sg label:has(input:checked){background:var(--ink);color:var(--bg);font-weight:700}
+.sg label:has(input:focus-visible){outline:3px solid var(--acc);outline-offset:1px}
+.par{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}
+.cu{display:flex;align-items:center;border:1.5px solid var(--line);border-radius:12px;background:var(--card)}
+.cu:focus-within{outline:3px solid var(--acc);outline-offset:1px}
+.cu input,.cu select{border:0;background:transparent;min-height:52px}.cu input:focus-visible,.cu select:focus-visible{outline:0}
+.cu input{flex:1;font-size:19px;font-weight:700;padding-right:4px}.cu select{flex:none;width:68px;padding:8px 4px;color:var(--mute);font-weight:600}
+.cu span{flex:none;padding:0 14px 0 4px;color:var(--mute);font-weight:600}
+@media(max-width:380px){.cu input{font-size:17px;padding-left:10px}.cu select{width:54px;padding-inline:0}.cu span{padding-right:10px}.sg label{font-size:14px}}
+.conc{margin:8px 0 0;color:var(--red);font-weight:700;font-size:17px}.conc.av{color:var(--mute);font-weight:400;font-size:14px}
+.mf .ck{display:flex;align-items:center;gap:10px;min-height:44px;font-weight:600;font-size:15px;cursor:pointer}.ck input{width:22px;height:22px;min-height:0;flex:none;accent-color:#14224a}
+.mf details.cx{display:block;padding-block:6px}.mf details>div{display:grid;gap:14px;padding:6px 0 12px}
+.mf summary{justify-content:space-between;gap:12px}.mf summary::after{content:"+";font-size:24px;line-height:1}.mf details[open]>summary::after{content:"−"}
 .chips{display:flex;gap:8px;flex-wrap:wrap}
 .chips label{display:flex;align-items:center;gap:6px;min-height:44px;padding:6px 12px;border:1.5px solid var(--line);border-radius:99px;background:var(--card);font-weight:600;cursor:pointer}
 .chips input{width:18px;height:18px;min-height:0;accent-color:#14224a}
@@ -382,7 +404,7 @@ legend{font-weight:800;padding:0 6px}
      <label>Unidade da dose<select id="fUnit"><option value="mg">mg</option><option value="mcg">mcg</option><option value="UI">UI (do remédio)</option><option value="ml">mL</option><option value="tr">UI na seringa</option></select></label>
     </div>
     <div class="row">
-     <label>Seringa<select id="fSer"><option value="50">50 UI (0,5 mL)</option><option value="100">100 UI (1 mL)</option><option value="3ml">3 mL</option><option value="5ml">5 mL</option></select></label>
+     <label>Seringa<select id="fSer"><option value="50">50 UI (0,5 mL)</option><option value="100">100 UI (1 mL)</option><option value="3ml">3 mL</option><option value="5ml">5 mL</option><option value="pronta">Nenhuma, já vem pronta</option></select></label>
     </div>
     <div class="row">
      <label>Data e hora<input id="fWhen" type="datetime-local"></label>
@@ -403,7 +425,7 @@ legend{font-weight:800;padding:0 6px}
    <h3>Quanto puxar na seringa</h3>
    <div id="cOut" class="mute">Informe dose e concentração.</div>
    <div class="syrBox" id="syr"></div>
-   <p class="small mute" style="margin:0">Fotos das suas seringas. A faixa coral vai até onde puxar e a barra escura é o êmbolo. Nas de 50 e 100 UI (escala U‑100) 1 UI = 0,01 mL, e na de 100 UI cada traço vale 2 UI. A de 3 mL tem traços de 0,1 mL e a de 5 mL, de 0,2 mL. A marcação na foto é aproximada: leia sempre a escala da seringa.</p>
+   <p class="small mute" id="syrTxt" style="margin:0">Fotos das suas seringas. A faixa coral vai até onde puxar e a barra escura é o êmbolo. Nas de 50 e 100 UI (escala U‑100) 1 UI = 0,01 mL, e na de 100 UI cada traço vale 2 UI. A de 3 mL tem traços de 0,1 mL e a de 5 mL, de 0,2 mL. A marcação na foto é aproximada: leia sempre a escala da seringa.</p>
   </div>
  </div>
 </section>
@@ -562,37 +584,35 @@ legend{font-weight:800;padding:0 6px}
     <p class="small mute" style="margin:0">Quando você marca dor, caroço ou outra reação numa aplicação, o rodízio pula aquela região por esse tempo. O padrão de 14 dias também é suposição minha: confirme com o profissional.</p>
    </div>
   </div>
-  <form id="mForm" autocomplete="off" style="background:var(--bg);padding:16px;border-radius:14px">
-   <h3 id="mTitle">Novo medicamento</h3>
-   <label>Nome<input id="mNome" type="text" maxlength="60" required></label>
-   <div class="row">
-    <label>Via<select id="mVia"><option value="sc">Subcutânea</option><option value="im">Intramuscular</option></select></label>
-    <label>Seringa<select id="mSer"><option value="50">50 UI (0,5 mL)</option><option value="100">100 UI (1 mL)</option><option value="3ml">3 mL</option><option value="5ml">5 mL</option></select></label>
+  <form id="mForm" class="mf" autocomplete="off">
+   <h3 id="mTitle" style="margin:0;font-size:22px">Novo medicamento</h3>
+   <div class="cx">
+    <label>Nome do remédio<input id="mNome" type="text" maxlength="60" required placeholder="Ex.: Retatrutida, Insulina…"></label>
+    <label><span>Marca / laboratório <span class="op">opcional</span></span><input id="mMarca" type="text" maxlength="60" placeholder="Ex.: laboratório ou farmácia"></label>
    </div>
-   <label>Preparo do frasco<select id="mPrep"><option value="sol">Já em solução (mg ou UI por mL)</option><option value="po">Pó para diluir (mg + diluente)</option></select></label>
-   <div class="row" id="mPoRow" style="align-items:start" hidden>
-    <label>Conteúdo do frasco<select id="mVialSel"></select><input id="mVial" type="number" inputmode="decimal" min="0" step="any" placeholder="mg no frasco" hidden></label>
-    <label>Diluente usado<select id="mDilSel"></select><input id="mDil" type="number" inputmode="decimal" min="0" step="any" placeholder="mL de diluente" hidden></label>
-   </div>
-   <div class="row">
-    <label>Concentração<input id="mConc" type="number" inputmode="decimal" min="0" step="any"></label>
-    <label>Unidade<select id="mConcU"><option value="UI">UI por mL</option><option value="mg">mg por mL</option></select></label>
-   </div>
-   <p class="small mute" id="mPoInfo" style="margin:-4px 0 0" hidden></p>
-   <div class="row" style="align-items:start">
-    <label>Dose usual<select id="mDoseSel"></select><input id="mDose" type="number" inputmode="decimal" min="0" step="any"></label>
-    <label>Unidade<select id="mDoseU"><option value="mg">mg</option><option value="mcg">mcg</option><option value="UI">UI</option><option value="ml">mL</option><option value="tr">UI na escala</option></select></label>
-   </div>
-   <fieldset id="mHistFs">
-    <legend>Histórico anterior (opcional)</legend>
-    <p class="small mute" style="margin:0">Já usava antes do Vialy? Informe as datas. A última aplicação vira a referência para calcular a próxima.</p>
-    <div class="row">
-     <label>Usa desde<input id="mDesde" type="date"></label>
-     <label>Última aplicação<input id="mUlt" type="datetime-local"></label>
+   <div class="cx">
+    <div><div class="lb">Como vem?</div><div class="sg" role="radiogroup" aria-label="Como vem?">
+     <label><input type="radio" name="mForma" value="caneta">Caneta</label><label><input type="radio" name="mForma" value="frasco" checked>Frasco</label><label><input type="radio" name="mForma" value="ampola">Ampola</label><label><input type="radio" name="mForma" value="seringa">Seringa</label></div></div>
+    <div><div class="lb" id="mQtL">Quanto vem em cada frasco?</div>
+     <div class="par"><div class="cu"><input id="mQt" type="text" inputmode="decimal" maxlength="12" placeholder="0" aria-label="Quantidade de remédio"><select id="mQtU" aria-label="Unidade da quantidade"><option value="mg">mg</option><option value="UI">UI</option></select></div>
+     <div class="cu"><input id="mVol" type="text" inputmode="decimal" maxlength="12" placeholder="0" aria-label="Volume em mL"><span>mL</span></div></div>
+     <p class="conc" id="mConcTxt" aria-live="polite"></p>
+     <label class="ck" id="mPoL"><input type="checkbox" id="mPo">Vem em pó, eu misturo com líquido</label>
+     <p class="small mute" id="mPoTxt" style="margin:0" hidden>No campo mL, coloque quanto líquido (diluente) você mistura no frasco.</p>
     </div>
-    <p class="small" id="mHistInfo" style="margin:0"></p>
-    <p class="small mute" style="margin:0">As aplicações criadas ficam marcadas como <b>estimadas</b>: sem região, fora do rodízio e fora da conta do estoque.</p>
-   </fieldset>
+    <div><div class="lb">Tipo</div><div class="sg" role="radiogroup" aria-label="Tipo">
+     <label><input type="radio" name="mTipo" value="unica">Dose única</label><label><input type="radio" name="mTipo" value="multi" checked>Multidose</label></div></div>
+   </div>
+   <div class="cx">
+    <div><div class="row" style="align-items:start">
+     <label>Dose que você aplica<select id="mDoseSel"></select><input id="mDose" type="number" inputmode="decimal" min="0" step="any"></label>
+     <label>Unidade<select id="mDoseU"><option value="mg">mg</option><option value="mcg">mcg</option><option value="UI">UI</option><option value="ml">mL</option><option value="tr">UI na escala</option></select></label>
+    </div><p class="small mute" id="mDoseInfo" style="margin:8px 0 0" aria-live="polite"></p></div>
+    <div class="row">
+     <label>Via<select id="mVia"><option value="sc">Subcutânea</option><option value="im">Intramuscular</option></select></label>
+     <label>Seringa que você usa<select id="mSer"><option value="50">50 UI (0,5 mL)</option><option value="100">100 UI (1 mL)</option><option value="3ml">3 mL</option><option value="5ml">5 mL</option><option value="pronta">Nenhuma, já vem pronta</option></select></label>
+    </div>
+   </div>
    <fieldset>
     <legend>Quando aplica</legend>
     <div class="seg" role="radiogroup" aria-label="Frequência">
@@ -611,16 +631,23 @@ legend{font-weight:800;padding:0 6px}
     <div id="fqDia" hidden><div class="lb">Horários do dia</div><div class="horas" id="mHoras"></div><button type="button" class="ghost" id="mHoraAdd" style="justify-self:start;margin-top:8px">+ Adicionar horário</button></div>
     <div><div class="lb">Próximas aplicações</div><div class="prev" id="mPrev"></div><p class="small mute" id="mPrevTxt" style="margin:6px 0 0"></p></div>
    </fieldset>
-   <fieldset>
-    <legend>Estoque (opcional)</legend>
+   <details class="cx" id="mEstBox"><summary><span>Estoque <span class="op">opcional</span></span></summary><div>
     <div class="row">
-     <label id="mFVolL">mL em cada frasco ou ampola<input id="mFVol" type="number" inputmode="decimal" min="0" step="any" placeholder="ex.: 10"></label>
-     <label>Frascos fechados<input id="mEstF" type="number" inputmode="numeric" min="0" step="1" placeholder="ex.: 2"></label>
-     <label>Resta no frasco aberto (mL)<input id="mEstA" type="number" inputmode="decimal" min="0" step="any" placeholder="cheio"></label>
+     <label><span id="mEstFL">Frascos fechados</span><input id="mEstF" type="number" inputmode="numeric" min="0" step="1" placeholder="0"></label>
+     <label id="mEstAL"><span id="mEstAT">Resta no frasco aberto (mL)</span><input id="mEstA" type="number" inputmode="decimal" min="0" step="any" placeholder="0"></label>
      <label>Avisar quando restarem (aplicações)<input id="mEstAv" type="number" inputmode="numeric" min="0" step="1" placeholder="3"></label>
     </div>
     <p class="small" id="mEstInfo" style="margin:0"></p>
-   </fieldset>
+   </div></details>
+   <details class="cx" id="mHistFs"><summary><span>Já usava antes do Vialy? <span class="op">opcional</span></span></summary><div>
+    <p class="small mute" style="margin:0">Informe as datas. A última aplicação vira a referência para calcular a próxima.</p>
+    <div class="row">
+     <label>Usa desde<input id="mDesde" type="date"></label>
+     <label>Última aplicação<input id="mUlt" type="datetime-local"></label>
+    </div>
+    <p class="small" id="mHistInfo" style="margin:0"></p>
+    <p class="small mute" style="margin:0">As aplicações criadas ficam marcadas como <b>estimadas</b>: sem região, fora do rodízio e fora da conta do estoque.</p>
+   </div></details>
    <div style="display:flex;gap:10px;flex-wrap:wrap"><button class="pri" type="submit">Salvar medicamento</button><button type="button" class="ghost" id="mCancel" hidden>Cancelar edição</button></div>
   </form>
  </div>
@@ -641,7 +668,7 @@ legend{font-weight:800;padding:0 6px}
    <li>Nas seringas de 3 e 5 mL o cálculo mostra mL, não UI. Para insulina, o habitual é a seringa de insulina U‑100; confirme antes de usar uma seringa em mL.</li>
    <li>Reação no local: o tempo em que o rodízio evita a região (14 dias por padrão) é suposição minha e ajustável. Reação forte, que piora ou não passa deve ser vista pelo profissional.</li>
    <li>Aplicações estimadas (opção "Já usava antes") são preenchidas pelo app a partir da frequência cadastrada. Servem só para organizar o histórico e acertar a data da próxima. Não têm região, não entram no rodízio nem no estoque.</li>
-   <li>O estoque é uma conta simples: mL que você informou menos os mL registrados nas aplicações. Perdas na aspiração e no espaço morto da agulha não entram, então o frasco pode acabar antes. Confira o frasco de verdade.</li>
+   <li>O estoque é uma conta simples: mL que você informou menos os mL registrados nas aplicações. Perdas na aspiração e no espaço morto da agulha não entram, então o frasco pode acabar antes. Confira o frasco de verdade. No tipo “dose única”, cada aplicação desconta uma unidade inteira.</li>
    <li>IMC é só informativo e usa as faixas gerais para adultos. A meta de peso é sua; combine com o profissional.</li>
   </ol>
   <h3 style="margin-top:20px">Lembretes e o que só um app nativo resolveria</h3>
@@ -713,9 +740,10 @@ const SY={
  '50':{n:'50 UI · U‑100',cap:.5,sc:'ui',step:1,img:'syr-50.webp',w:1000,h:342,xF:175.9,x0:871.5,y0:99,y1:233},
  '100':{n:'100 UI · U‑100',cap:1,sc:'ui',step:2,img:'syr-100.webp',w:1000,h:273,xF:163.6,x0:881.8,y0:75,y1:166},
  '3ml':{n:'3 mL',cap:3,sc:'ml',step:.1,img:'syr-3ml.webp',w:1000,h:359,xF:226.4,x0:810.8,y0:72,y1:231},
- '5ml':{n:'5 mL',cap:5,sc:'ml',step:.2,img:'syr-5ml.webp',w:1000,h:340,xF:201,x0:832.9,y0:73,y1:235}};
+ '5ml':{n:'5 mL',cap:5,sc:'ml',step:.2,img:'syr-5ml.webp',w:1000,h:340,xF:201,x0:832.9,y0:73,y1:235},
+ 'pronta':{n:'já vem pronta',cap:Infinity,sc:'ml',step:.01,pronta:true}};
 const serId=v=>{v=String(v??'');return v==='300'?'3ml':SY[v]?v:'100'};
-const rdTxt=(vol,id)=>{const s=SY[serId(id)];return s.sc==='ui'?fmtN(vol*100,1)+' UI na escala ('+s.n+')':fmtN(vol,2)+' mL (seringa '+s.n+')'};
+const rdTxt=(vol,id)=>{const s=SY[serId(id)];return s.pronta?fmtN(vol,3)+' mL':s.sc==='ui'?fmtN(vol*100,1)+' UI na escala ('+s.n+')':fmtN(vol,2)+' mL (seringa '+s.n+')'};
 
 /* ---------- Estado e armazenamento ---------- */
 const LS={get(k,d){try{const v=JSON.parse(localStorage.getItem(k));return v??d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
@@ -793,6 +821,7 @@ function calc(dose,unit,conc,concU,ser,po){
   else{r.vol=dose/conc;r.amt=dose}
  }
  r.concU=concU;r.conc=conc;r.rd=s.sc==='ui'?r.vol*100:r.vol;
+ if(s.pronta)return r;
  if(conc>0)r.per=(s.sc==='ui'?s.step/100:s.step)*conc;
  if(r.vol>s.cap+1e-9)r.warn.push('Passa da capacidade da seringa de '+s.n+' em '+fmtN(r.vol-s.cap,3)+' mL. Use uma seringa maior, divida a dose'+(po?' ou use menos diluente':'')+', conforme orientação.');
  const k=r.rd/s.step;
@@ -908,7 +937,8 @@ $('map').addEventListener('keydown',e=>{const t=e.target.closest('.rg');if(t&&(e
 
 /* ---------- Seringa ---------- */
 function drawSyr(vol,id){
- const s=SY[id],f=Math.max(0,Math.min(1,(vol||0)/s.cap)),over=vol>s.cap+1e-9,x=s.x0-(s.x0-s.xF)*f,c=over?'var(--red)':'var(--acc)';
+ const s=SY[id];$('syr').hidden=$('syrTxt').hidden=!!s.pronta;if(s.pronta)return;
+ const f=Math.max(0,Math.min(1,(vol||0)/s.cap)),over=vol>s.cap+1e-9,x=s.x0-(s.x0-s.xF)*f,c=over?'var(--red)':'var(--acc)';
  $('syr').innerHTML='<img src="'+s.img+'" alt="Seringa de '+s.n+'" width="'+s.w+'" height="'+s.h+'"><svg viewBox="0 0 '+s.w+' '+s.h+'" aria-hidden="true">'+
  (f>0?'<rect x="'+x+'" y="'+(s.y0+2)+'" width="'+(s.x0-x)+'" height="'+(s.y1-s.y0-4)+'" fill="'+c+'" opacity=".25"/>':'')+
  '<rect x="'+(x-16)+'" y="'+(s.y0+2)+'" width="16" height="'+(s.y1-s.y0-4)+'" rx="3" fill="#1d1f22" opacity=".8"/>'+
@@ -921,10 +951,19 @@ function prepUI(p){
  if(po){$(p+'ConcU').value='mg';const v=num($(p+'Vial').value),d=num($(p+'Dil').value);$(p+'Conc').value=v>0&&d>0?+(v/d).toFixed(6):''}
  return po;
 }
+/* Como o remédio vem: {n, artigo, plural} e o texto curto "Frasco com 15 mg em 0,5 mL" */
+const FORMA={caneta:{n:'caneta',a:'a',p:'Canetas'},frasco:{n:'frasco',a:'o',p:'Frascos'},ampola:{n:'ampola',a:'a',p:'Ampolas'},seringa:{n:'seringa',a:'a',p:'Seringas'}};
+const formaDe=m=>FORMA[m&&m.forma]?m.forma:'frasco';
+function vemTxt(m){
+ const n=FORMA[formaDe(m)].n,N=n[0].toUpperCase()+n.slice(1);
+ if(m.prep==='po'&&m.vial&&m.dil)return N+' em pó com '+fmtN(m.vial,3)+' mg + '+fmtN(m.dil,3)+' mL de líquido';
+ if(m.qt&&m.vml)return m.po?N+' em pó com '+fmtN(m.qt,3)+' '+UN[m.concU]+' + '+fmtN(m.vml,3)+' mL de líquido':N+' com '+fmtN(m.qt,3)+' '+UN[m.concU]+' em '+fmtN(m.vml,3)+' mL';
+ return'';
+}
 function medInfo(m){
  if(!m)return'Escolha o medicamento.';
- if(m.prep==='po'&&m.vial&&m.dil)return'Pó: frasco de '+fmtN(m.vial,3)+' mg + '+fmtN(m.dil,3)+' mL de diluente = '+fmtN(m.vial/m.dil,3)+' mg/mL';
- if(m.conc)return'Solução: '+fmtN(m.conc,3)+' '+UN[m.concU]+' por mL';
+ const c=m.conc?'Concentração: '+fmtN(m.conc,3)+' '+UN[m.concU]+'/mL':'',v=vemTxt(m);
+ if(c||v)return[v,c].filter(Boolean).join(' · ');
  return'Sem concentração no cadastro. Toque em Editar cadastro para completar.';
 }
 function renderCalc(){
@@ -932,13 +971,14 @@ function renderCalc(){
  const r=calc(num($('fDose').value),$('fUnit').value,num($('fConc').value),$('fConcU').value,$('fSer').value,fPo());
  let h;
  if(!r)h='<span class="mute">Informe a dose.</span>';
- else if(r.need)h='<span class="mute">'+(r.po?'Escolha o conteúdo do frasco e o diluente usado.':'Informe a concentração da ampola para converter.')+'</span>';
+ else if(r.need)h='<span class="mute">'+(r.po?'Escolha o conteúdo do frasco e o diluente usado.':'Falta informar no cadastro quanto vem no frasco (mg ou UI e mL).')+'</span>';
  else{
   h='';
   const s=r.s;
-  if(isFinite(r.vol))h+='<div><span class="big">'+(s.sc==='ui'?fmtN(r.rd,1)+'</span> UI na escala da seringa de '+s.n:fmtN(r.rd,2)+' mL</span> na seringa de '+s.n)+'</div><div>= '+fmtN(r.vol,3)+' mL'+(isFinite(r.amt)?' = '+fmtN(r.amt,2)+' '+UN[r.concU]:'')+'</div>';
+  if(isFinite(r.vol)&&s.pronta)h+='<div><span class="big">'+(isFinite(r.amt)?fmtN(r.amt,3)+' '+UN[r.concU]+'</span></div><div>= '+fmtN(r.vol,3)+' mL</div>':fmtN(r.vol,3)+' mL</span></div>')+'<div class="small">Já vem pronta: siga a marcação da própria caneta ou seringa e a orientação do profissional.</div>';
+  else if(isFinite(r.vol))h+='<div><span class="big">'+(s.sc==='ui'?fmtN(r.rd,1)+'</span> UI na escala da seringa de '+s.n:fmtN(r.rd,2)+' mL</span> na seringa de '+s.n)+'</div><div>= '+fmtN(r.vol,3)+' mL'+(isFinite(r.amt)?' = '+fmtN(r.amt,2)+' '+UN[r.concU]:'')+'</div>';
   if(r.po)h+='<div>Frasco reconstituído: '+fmtN(r.po.vial,3)+' mg em '+fmtN(r.po.dil,3)+' mL = <b>'+fmtN(r.po.vial/r.po.dil,3)+' mg/mL</b>'+(r.amt<=1?' ('+fmtN(r.po.vial/r.po.dil*1000,1)+' mcg/mL)':'')+'</div>'+(r.doses>=1?'<div>Rende <b>'+fmtN(Math.floor(r.doses*10+1e-9)/10,1)+' doses</b> de '+fmtN(r.amt,3)+' mg'+(r.amt<1?' ('+fmtN(r.amt*1000,1)+' mcg)':'')+'</div>':'');
-  if(r.per)h+='<div>Proporção desta ampola: 1 mL = '+fmtN(r.conc,2)+' '+UN[r.concU]+(s.sc==='ui'?' · <b>1 UI da escala = '+fmtN(r.conc/100,3)+' '+UN[r.concU]+'</b>':'')+' · cada traço ('+(s.sc==='ui'?s.step+' UI':fmtN(s.step,1)+' mL')+') = '+fmtN(r.per,3)+' '+UN[r.concU]+'</div>';
+  if(r.per)h+='<div>Nesta concentração: 1 mL = '+fmtN(r.conc,2)+' '+UN[r.concU]+(s.sc==='ui'?' · <b>1 UI da escala = '+fmtN(r.conc/100,3)+' '+UN[r.concU]+'</b>':'')+' · cada traço ('+(s.sc==='ui'?s.step+' UI':fmtN(s.step,1)+' mL')+') = '+fmtN(r.per,3)+' '+UN[r.concU]+'</div>';
   h+=r.warn.map(w=>'<div class="warn">'+esc(w)+'</div>').join('');
  }
  $('cOut').innerHTML=h;$('cOut').classList.toggle('mute',false);
@@ -948,16 +988,55 @@ function renderCalc(){
 ['fDose','fUnit','fConc','fConcU','fSer','fPrep','fVial','fDil'].forEach(i=>$(i).addEventListener('input',renderCalc));
 const doseList=u=>()=>{const v=$(u).value;return v==='mg'?PRE.dose:v==='mcg'?PRE.dose.filter(x=>x<=1).map(x=>x*1000):[]};
 const CB={fVial:combo('fVialSel','fVial',()=>PRE.vial,()=>'mg'),fDil:combo('fDilSel','fDil',()=>PRE.dil,()=>'mL'),fDose:combo('fDoseSel','fDose',doseList('fUnit'),()=>UN[$('fUnit').value]),
- mVial:combo('mVialSel','mVial',()=>PRE.vial,()=>'mg'),mDil:combo('mDilSel','mDil',()=>PRE.dil,()=>'mL'),mDose:combo('mDoseSel','mDose',doseList('mDoseU'),()=>UN[$('mDoseU').value])};
+ mDose:combo('mDoseSel','mDose',doseList('mDoseU'),()=>UN[$('mDoseU').value])};
 $('fUnit').addEventListener('change',()=>CB.fDose.build());
 $('mDoseU').addEventListener('change',()=>CB.mDose.build());
-function mPoInfo(){
- const po=prepUI('m'),v=num($('mVial').value),d=num($('mDil').value),ds=num($('mDose').value),u=$('mDoseU').value;
- const mg=u==='mcg'?ds/1000:u==='mg'?ds:NaN;
- $('mPoInfo').hidden=!(po&&v>0&&d>0);
- if(po&&v>0&&d>0)$('mPoInfo').textContent='Concentração depois de diluir: '+fmtN(v/d,3)+' mg/mL'+(mg>0?' · cada dose de '+fmtN(mg,3)+' mg = '+fmtN(mg*d/v,3)+' mL ('+fmtN(mg*d/v*100,1)+' UI na escala U‑100) · rende '+fmtN(Math.floor(v/mg*10+1e-9)/10,1)+' doses':'');
+/* Aceita "0,5", "0.5" e milhar "5.000"; qualquer outra coisa é inválida */
+function numTxt(v){
+ v=String(v??'').trim();
+ if(/^[1-9]\d{0,2}(\.\d{3})+(,\d+)?$/.test(v))v=v.replace(/\./g,'');
+ v=v.replace(',','.');return /^(\d+\.?\d*|\.\d+)$/.test(v)?parseFloat(v):NaN;
 }
-['mPrep','mVial','mDil','mDose','mDoseU'].forEach(i=>$(i).addEventListener('input',mPoInfo));
+const rad=n=>document.querySelector('input[name='+n+']:checked').value,setRad=(n,v)=>{document.querySelector('input[name='+n+'][value='+v+']').checked=true};
+/* O que o formulário diz sobre o frasco. Editando sem mexer nestes campos (ui.mIntacto), vale o que já estava salvo. */
+function mFrasco(){
+ const o=ui.mIntacto&&S.meds.find(x=>x.id===ui.editMed);
+ const q=numTxt($('mQt').value),v=numTxt($('mVol').value);
+ if(o)return{prep:o.prep==='po'?'po':'sol',po:!!o.po||o.prep==='po',vial:o.vial??null,dil:o.dil??null,conc:o.conc??null,concU:o.concU||'UI',qt:o.qt??null,vml:o.vml??null,cap:o.est&&o.est.cap>0?o.est.cap:v};
+ const u=$('mQtU').value,ok=q>0&&v>0,po=$('mPo').checked,mgPo=ok&&po&&u==='mg';
+ return{prep:mgPo?'po':'sol',po,vial:mgPo?q:null,dil:mgPo?v:null,conc:ok?+(q/v).toFixed(6):null,concU:u,qt:ok?q:null,vml:ok?v:null,cap:v,
+  falta:!ok&&($('mQt').value.trim()!==''||$('mVol').value.trim()!=='')};
+}
+const mTmp=()=>({...mRascunho(),...mFrasco(),dose:num($('mDose').value),doseU:$('mDoseU').value,ser:$('mSer').value});
+function mPoInfo(){
+ const F=FORMA[rad('mForma')],f=mFrasco(),po=$('mPo').checked,un=rad('mTipo')==='unica',t=$('mConcTxt');
+ $('mQtL').textContent='Quanto vem em cada '+F.n+'?';
+ $('mPoL').hidden=!['frasco','ampola'].includes(rad('mForma'));$('mPoTxt').hidden=!po;
+ $('mPoTxt').textContent='No campo mL, coloque quanto líquido (diluente) você mistura '+(F.a==='a'?'na ':'no ')+F.n+'.';
+ t.classList.toggle('av',!f.conc||!$('mQt').value);
+ t.textContent=f.conc?($('mQt').value?'Concentração: '+fmtN(f.conc,3)+' '+UN[f.concU]+'/mL':'Concentração já salva: '+fmtN(f.conc,3)+' '+UN[f.concU]+'/mL. Para trocar, preencha como está escrito n'+F.a+' '+F.n+'.'):'Copie do rótulo. A concentração aparece aqui.';
+ $('mEstFL').textContent=un?F.p+' que você tem':F.p+(F.a==='a'?' fechadas':' fechados');
+ $('mEstAL').hidden=un;$('mEstAT').textContent='Resta n'+F.a+' '+F.n+(F.a==='a'?' aberta':' aberto')+' (mL)';
+ const m=mTmp(),d=daMed(m),r=d.dose>0?calc(d.dose,d.doseU,d.conc,d.concU,d.ser,d.po):null,I=$('mDoseInfo');let x='',w=false;
+ if(r&&isFinite(r.vol)){
+  const s=r.s,cap=f.vml||f.cap;
+  x='Cada dose = '+fmtN(r.vol,3)+' mL'+(s.sc==='ui'?', ou '+fmtN(r.vol*100,1)+' UI na escala da seringa':'')+'.';
+  if(cap>0&&r.vol>cap+1e-9){w=true;x+=' É mais do que vem em cada '+F.n+'. Confira.'}
+  else if(r.vol>s.cap+1e-9){w=true;x+=' Não cabe na seringa escolhida.'}
+  else if(cap>0&&!un)x+=' Cada '+F.n+' rende cerca de '+Math.floor(cap/r.vol+1e-9)+' dose(s).';
+ }else if(r&&!r.need){w=true;x='A dose está em '+UN[d.doseU]+' e o conteúdo em '+UN[d.concU]+'. Use a mesma unidade para o Vialy calcular.'}
+ I.textContent=x;I.hidden=!x;I.classList.toggle('warn',w);I.classList.toggle('mute',!w);
+}
+const mUp=()=>{mPoInfo();mEstUI()};
+['mQt','mVol','mPo','mQtU'].forEach(i=>$(i).addEventListener('input',()=>{ui.mIntacto=false;
+ if(i==='mQtU'){const u=$('mQtU').value,a=$('mDoseU').value;if(u==='UI'?/^mc?g$/.test(a):a==='UI'){$('mDoseU').value=u;CB.mDose.build()}}
+ mUp()}));
+['mDose','mDoseU','mSer','mEstF','mEstA','mEstAv'].forEach(i=>$(i).addEventListener('input',mUp));
+document.querySelectorAll('input[name=mTipo]').forEach(i=>i.addEventListener('change',mUp));
+document.querySelectorAll('input[name=mForma]').forEach(i=>i.addEventListener('change',()=>{
+ const f=rad('mForma'),pr=f==='caneta'||f==='seringa',s=$('mSer');
+ if(pr){s.value='pronta';if($('mPo').checked){$('mPo').checked=false;ui.mIntacto=false}}else if(s.value==='pronta')s.value='100';
+ setRad('mTipo',f==='ampola'||f==='seringa'?'unica':'multi');mUp()}));
 
 $('fReac').innerHTML=TREAC.map(t=>'<label><input type="checkbox" value="'+esc(t)+'">'+esc(t)+'</label>').join('');
 /* ---------- Nova aplicação (formulário, registro rápido e histórico estimado) ---------- */
@@ -976,6 +1055,13 @@ function mlDose(m){const d=daMed(m),r=calc(d.dose,d.doseU,d.conc,d.concU,d.ser,d
 /* Estoque em mL: frascos fechados × mL do frasco + o que resta no aberto − mL registrados desde a contagem */
 function estoque(m){
  const e=m.est;if(!e||!(e.cap>0))return null;
+ if(m.tipo==='unica'){
+  // dose única: a sobra é descartada, então conta unidades inteiras
+  const un=v=>Math.max(1,Math.ceil((v||0)/e.cap-1e-9)),dm=mlDose(m);
+  const n=S.entries.filter(x=>x.medId===m.id&&!x.est&&x.ts>=e.desde).reduce((s,x)=>s+un(x.ml),0),q=Math.max(0,(e.f||0)-n),apps=Math.floor(q/un(dm));
+  let ate=null;if(nextFor(m).ts)ate=(apps>0?proximas(m,Date.now()+730*DAY,apps+1):[])[apps]||null;
+  return{tot:q*e.cap,un:q,apps,rende:1,ate,baixo:apps<=(e.av!=null?e.av:3),cap:e.cap};
+ }
  const used=S.entries.filter(x=>x.medId===m.id&&!x.est&&x.ts>=e.desde&&x.ml>0).reduce((s,x)=>s+x.ml,0);
  const tot=Math.max(0,(e.f||0)*e.cap+(e.a!=null?e.a:e.cap)-used),dm=mlDose(m);
  const apps=dm?Math.floor(tot/dm+1e-9):null,rende=dm?Math.floor(e.cap/dm+1e-9):null;
@@ -984,6 +1070,7 @@ function estoque(m){
 }
 function estTxt(m){
  const s=estoque(m);if(!s)return'';
+ if(s.un!=null)return'Estoque: '+s.un+' '+(s.un===1?FORMA[formaDe(m)].n:FORMA[formaDe(m)].p.toLowerCase())+(s.ate?' · acaba por volta de '+fmtD(s.ate):'');
  if(s.apps==null)return'Estoque: '+fmtN(s.tot,1)+' mL';
  return'Estoque: ~'+s.apps+' aplicação(ões)'+(s.ate?' · acaba por volta de '+fmtD(s.ate):'');
 }
@@ -1062,35 +1149,35 @@ function mPrev(){
  histInfo(m,h);
 }
 function mEstUI(){
- const cap=num($('mFVol').value),f=num($('mEstF').value)||0,a=$('mEstA').value===''?cap:num($('mEstA').value);
- const m={...mRascunho(),...{prep:$('mPrep').value,vial:num($('mVial').value),dil:num($('mDil').value),conc:num($('mConc').value),concU:$('mConcU').value,dose:num($('mDose').value),doseU:$('mDoseU').value,ser:$('mSer').value}};
- const dm=mlDose(m);
- $('mEstInfo').textContent=!(cap>0)?'Informe os mL do frasco para o Vialy contar quanto resta.':
-  (dm?'Cada aplicação usa '+fmtN(dm,3)+' mL, então um frasco de '+fmtN(cap,2)+' mL rende cerca de '+Math.floor(cap/dm+1e-9)+' aplicação(ões).':'Preencha dose e concentração para ver quantas aplicações rende.')+
-  (cap>0?' Total agora: '+fmtN(f*cap+(isFinite(a)?a:cap),2)+' mL.':'');
+ const m=mTmp(),cap=m.cap,un=rad('mTipo')==='unica',f=num($('mEstF').value)||0,a=un?0:num($('mEstA').value)||0,dm=mlDose(m),F=FORMA[rad('mForma')];
+ $('mEstInfo').textContent=!(cap>0)?'Informe lá em cima quantos mL vêm em cada '+F.n+' para o Vialy contar o estoque.':
+  un?(f>0?'Dá para '+Math.floor(f/Math.max(1,Math.ceil((dm||0)/cap-1e-9)))+' aplicação(ões).':'Dose única: cada aplicação gasta uma unidade inteira, e a sobra não é contada.'):
+  f*cap+a>0?'Total agora: '+fmtN(f*cap+a,2)+' mL'+(dm?', cerca de '+Math.floor((f*cap+a)/dm+1e-9)+' aplicação(ões).':'.'):'Preencha para o Vialy avisar quando estiver acabando.';
 }
-['mFVol','mEstF','mEstA','mEstAv','mDose','mDoseU','mConc','mConcU','mSer','mPrep','mVial','mDil'].forEach(i=>$(i).addEventListener('input',mEstUI));
 function medForm(m){
  ui.editMed=m?m.id:null;
  $('mTitle').textContent=m?'Editar '+m.nome:'Novo medicamento';$('mCancel').hidden=!m;
  $('mNome').value=m?m.nome:'';$('mVia').value=m?m.via:'sc';$('mSer').value=serId(m?m.ser:100);
- $('mPrep').value=m?.prep==='po'?'po':'sol';CB.mVial.set(m?.vial);CB.mDil.set(m?.dil);
- $('mConc').value=m?.conc??'';$('mConcU').value=m?.concU||'UI';$('mDoseU').value=m?.doseU||'UI';CB.mDose.build();CB.mDose.set(m?.dose);mPoInfo();
+ $('mMarca').value=m?.marca||'';setRad('mForma',formaDe(m));setRad('mTipo',m?.tipo==='unica'?'unica':'multi');
+ // cadastros antigos: pó tem mg + diluente; solução só tinha a concentração (e às vezes os mL do estoque)
+ const br=v=>v>0?String(+(+v).toFixed(4)).replace('.',','):'',mc=m?.est?.cap,q=m?.prep==='po'?[m.vial,m.dil]:m?.qt?[m.qt,m.vml]:m?.conc&&mc?[m.conc*mc,mc]:[];
+ ui.mIntacto=!!m;$('mQt').value=br(q[0]);$('mVol').value=br(q[1]);$('mQtU').value=m?.prep!=='po'&&m?.concU==='UI'?'UI':'mg';$('mPo').checked=!!m&&(m.prep==='po'||!!m.po);
+ $('mDoseU').value=m?.doseU||m?.concU||'mg';CB.mDose.build();CB.mDose.set(m?.dose);
  $('mInt').value=m?.intVal??'';$('mIntU').value=m?.intU||'h';
  const f=m?FQ(m):'int';document.querySelector('input[name=mFq][value='+f+']').checked=true;
  $('mHora').value=m&&okHM(m.hora)?m.hora:'08:00';
  $('mDias').querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',String(!!(m&&(m.dias||[]).includes(+b.dataset.d)))));
  horasUI(m&&(m.horas||[]).length?m.horas:['08:00']);
- const e=m&&m.est;$('mFVol').value=e?.cap??'';$('mEstF').value=e?.f??'';$('mEstA').value=e&&e.a!=null?e.a:'';$('mEstAv').value=e?.av??'';
+ const e=m&&m.est;$('mEstBox').open=!!e;$('mHistFs').open=false;$('mEstF').value=e?.f??'';$('mEstA').value=e?(e.a!=null?e.a:e.cap):'';$('mEstAv').value=e?.av??'';
  $('mDesde').value='';$('mUlt').value='';
- fqUI();mEstUI();
+ fqUI();mUp();
 }
 $('mCancel').addEventListener('click',()=>medForm(null));
 $('mForm').addEventListener('submit',async e=>{
  e.preventDefault();
  const nome=$('mNome').value.trim();if(!nome)return;
- const isPo=prepUI('m'),vial=num($('mVial').value),dil=num($('mDil').value);
- if(isPo&&!(vial>0&&dil>0)){toast('Escolha o conteúdo do frasco e o diluente.');return}
+ const fr=mFrasco(),tipo=rad('mTipo');
+ if(fr.falta){toast('Preencha os dois números de quanto vem (mg ou UI, e mL).');$(numTxt($('mQt').value)>0?'mVol':'mQt').focus();return}
  const old=S.meds.find(x=>x.id===ui.editMed);
  const fq=fqAtual();
  if(fq==='sem'&&!diasSel().length){toast('Escolha pelo menos um dia da semana.');return}
@@ -1098,14 +1185,15 @@ $('mForm').addEventListener('submit',async e=>{
  const hd=(()=>{const r=mRascunho();return histDatas(r)})();
  if(hd&&hd.erro){toast(hd.erro);return}
  if(hd&&hd.l.length>800){toast('São '+hd.l.length+' aplicações estimadas, demais para preencher. Escolha um período menor.');return}
- const cap=num($('mFVol').value),av=num($('mEstAv').value);
- const ea=$('mEstA').value===''?null:num($('mEstA').value);
- const est=cap>0?{cap,f:num($('mEstF').value)||0,a:ea!=null&&ea>=0?ea:cap,av:av>=0?av:3,desde:old&&old.est&&old.est.cap===cap&&old.est.f===(num($('mEstF').value)||0)&&old.est.a===(ea!=null&&ea>=0?ea:cap)?old.est.desde:Date.now()}:null;
- const m={perfil:ui.perfil,...(old||{}),id:old?old.id:'m'+Date.now().toString(36),kind:'med',nome,via:$('mVia').value,ser:$('mSer').value,
-  conc:num($('mConc').value)||null,concU:$('mConcU').value,dose:num($('mDose').value)||null,doseU:$('mDoseU').value,
+ const cap=fr.cap,av=num($('mEstAv').value),temEst=$('mEstF').value!==''||(tipo!=='unica'&&$('mEstA').value!=='');
+ if(temEst&&!(cap>0)){toast('Para contar o estoque, informe quantos mL vêm em cada '+FORMA[rad('mForma')].n+'.');$('mVol').focus();return}
+ const f0=num($('mEstF').value)||0,a0=tipo==='unica'?0:num($('mEstA').value)||0,oe=old&&old.est;
+ const est=temEst?{cap,f:f0,a:a0,av:av>=0?av:3,desde:oe&&oe.cap===cap&&(oe.f||0)===f0&&(oe.a!=null?oe.a:oe.cap)===a0&&(old.tipo||'multi')===tipo?oe.desde:Date.now()}:null;
+ const m={perfil:ui.perfil,...(old||{}),id:old?old.id:'m'+Date.now().toString(36),kind:'med',nome,marca:$('mMarca').value.trim(),forma:rad('mForma'),tipo,via:$('mVia').value,ser:$('mSer').value,
+  conc:fr.conc,concU:fr.concU,qt:fr.qt,vml:fr.vml,po:fr.po,dose:num($('mDose').value)||null,doseU:$('mDoseU').value,
   fq,intVal:num($('mInt').value)||null,intU:$('mIntU').value,hora:okHM($('mHora').value)?$('mHora').value:null,
   dias:fq==='sem'?diasSel():[],horas:fq==='dia'?horasSel():[],est,
-  prep:isPo?'po':'sol',vial:isPo?vial:null,dil:isPo?dil:null};
+  prep:fr.prep,vial:fr.vial,dil:fr.dil};
  put('meds',m);medForm(null);
  if(hd&&hd.l.length){
   const base=daMed(m),ja=new Set(S.entries.filter(x=>x.medId===m.id).map(x=>Math.round(x.ts/6e4)));
@@ -1118,7 +1206,7 @@ $('mForm').addEventListener('submit',async e=>{
 $('medList').addEventListener('click',async e=>{
  const b=e.target.closest('button');if(!b)return;const m=S.meds.find(x=>x.id===b.dataset.id);if(!m)return;
  if(b.dataset.a==='edit'){medForm(m);$('mForm').scrollIntoView({behavior:'smooth'})}
- if(b.dataset.a==='hist'){medForm(m);$('mHistFs').scrollIntoView({behavior:'smooth',block:'center'});setTimeout(()=>$('mDesde').focus({preventScroll:true}),400)}
+ if(b.dataset.a==='hist'){medForm(m);$('mHistFs').open=true;$('mHistFs').scrollIntoView({behavior:'smooth',block:'center'});setTimeout(()=>$('mDesde').focus({preventScroll:true}),400)}
  if(b.dataset.a==='del'){const o=await del('meds',m.id);if(o)toast('Medicamento removido. O histórico continua.',()=>put('meds',o))}
 });
 /* Histórico retroativo estimado */
@@ -1810,14 +1898,14 @@ function render(){
   const m=S.meds.find(x=>x.id===k),nome=m?m.nome:l[0].medNome,mais=ui.histMais[k],vis=mais?l:l.slice(0,8);
   return '<div class="hg"><div class="hgh"><h3 style="margin:0">'+esc(nome)+'</h3><span class="small">'+l.length+' aplicação(ões) · última '+esc(fmt(l[0].ts))+'</span></div>'+
   vis.map(e=>{const r=RB[e.regiao];
-   const info=[fmtN(e.dose)+' '+(UN[e.doseU]||''),e.ml!=null?rdTxt(e.ml,e.ser):'',e.ml!=null&&SY[serId(e.ser)].sc==='ui'?fmtN(e.ml,3)+' mL':'',e.prep==='po'&&e.vial&&e.dil?'frasco '+fmtN(e.vial,3)+' mg + '+fmtN(e.dil,3)+' mL':'',e.conc?'ampola '+fmtN(e.conc,3)+' '+(UN[e.concU]||'')+'/mL':'',e.peso?'peso '+fmtN(e.peso,1)+' kg':'',e.reac&&(e.reac.tipos||[]).length?'reação: '+e.reac.tipos.join(', '):'',e.obs||''].filter(Boolean);
+   const info=[fmtN(e.dose)+' '+(UN[e.doseU]||''),e.ml!=null?rdTxt(e.ml,e.ser):'',e.ml!=null&&SY[serId(e.ser)].sc==='ui'?fmtN(e.ml,3)+' mL':'',e.prep==='po'&&e.vial&&e.dil?'frasco '+fmtN(e.vial,3)+' mg + '+fmtN(e.dil,3)+' mL':'',e.conc?'concentração '+fmtN(e.conc,3)+' '+(UN[e.concU]||'')+'/mL':'',e.peso?'peso '+fmtN(e.peso,1)+' kg':'',e.reac&&(e.reac.tipos||[]).length?'reação: '+e.reac.tipos.join(', '):'',e.obs||''].filter(Boolean);
    return '<div class="item"><div><b>'+esc(r?r.n:(e.regiao||(e.est?'Aplicação estimada':'Sem região')))+'</b> <span class="tag">'+(VIA[e.via]||'')+'</span>'+(e.est?' <span class="tag">estimada</span>':'')+(e.reac&&(e.reac.tipos||[]).length?' <span class="tag" style="background:#b23a22;color:#fff">reação</span>':'')+'<br><span class="small"><b>'+esc(fmt(e.ts))+'</b> · '+info.map(esc).join(' · ')+'</span></div>'+
    '<button type="button" class="del" data-del="'+esc(e.id)+'" aria-label="Apagar aplicação de '+esc(fmt(e.ts))+'">Apagar</button></div>'}).join('')+
   (l.length>vis.length?'<button type="button" class="ghost" data-mais="'+esc(k)+'" style="margin-top:10px">Ver mais '+(l.length-vis.length)+'</button>':'')+'</div>';
  }).join(''):'<div class="empty">Nenhuma aplicação registrada ainda.</div>';
  $('more').hidden=true;
  // lista de remédios
- $('medList').innerHTML=hasMed?M().map(m=>'<div class="item"><div><b>'+esc(m.nome)+'</b><br><span class="small">'+VIA[m.via]+(m.prep==='po'&&m.vial&&m.dil?' · frasco '+fmtN(m.vial,3)+' mg + '+fmtN(m.dil,3)+' mL':'')+(m.conc?' · '+fmtN(m.conc,3)+' '+UN[m.concU]+'/mL':'')+(m.dose?' · dose '+fmtN(m.dose)+' '+UN[m.doseU]:'')+' · seringa '+SY[serId(m.ser)].n+(freqTxt(m)?'<br>'+esc(freqTxt(m)):'')+(estTxt(m)?'<br><b'+(estoque(m)&&estoque(m).baixo?' class="warn"':'')+'>'+esc(estTxt(m))+'</b>':'')+'</span></div><div class="btns"><button type="button" class="ghost" data-a="hist" data-id="'+esc(m.id)+'">Histórico antigo</button> <button type="button" class="ghost" data-a="edit" data-id="'+esc(m.id)+'">Editar</button> <button type="button" class="del" data-a="del" data-id="'+esc(m.id)+'">Remover</button></div></div>').join(''):'<div class="empty">Cadastre o primeiro medicamento no formulário ao lado.</div>';
+ $('medList').innerHTML=hasMed?M().map(m=>'<div class="item"><div><b>'+esc(m.nome)+'</b>'+(m.marca?' <span class="small mute">'+esc(m.marca)+'</span>':'')+'<br><span class="small">'+VIA[m.via]+(vemTxt(m)?' · '+vemTxt(m):'')+(m.conc?' · '+fmtN(m.conc,3)+' '+UN[m.concU]+'/mL':'')+(m.dose?' · dose '+fmtN(m.dose)+' '+UN[m.doseU]:'')+(SY[serId(m.ser)].pronta?'':' · seringa '+SY[serId(m.ser)].n)+(freqTxt(m)?'<br>'+esc(freqTxt(m)):'')+(estTxt(m)?'<br><b'+(estoque(m)&&estoque(m).baixo?' class="warn"':'')+'>'+esc(estTxt(m))+'</b>':'')+'</span></div><div class="btns"><button type="button" class="ghost" data-a="hist" data-id="'+esc(m.id)+'">Histórico antigo</button> <button type="button" class="ghost" data-a="edit" data-id="'+esc(m.id)+'">Editar</button> <button type="button" class="del" data-a="del" data-id="'+esc(m.id)+'">Remover</button></div></div>').join(''):'<div class="empty">Cadastre o primeiro medicamento no formulário ao lado.</div>';
  if(document.activeElement!==$('cfgDias'))$('cfgDias').value=S.cfg.minDias??7;
  if(document.activeElement!==$('cfgReac'))$('cfgReac').value=reacDias();
  renderCalc();
@@ -1892,7 +1980,7 @@ $('pdfBtn').addEventListener('click',async()=>{
    const sub=[l.length+' aplicação(ões)'+(l.some(x=>x.est)?' ('+l.filter(x=>x.est).length+' estimada(s))':''),'de '+l[0].data+' a '+l[l.length-1].data,m&&freqTxt(m)?'frequência: '+freqTxt(m):'',m?estTxt(m):''].filter(Boolean).join(' · ');
    doc.text(lat(sub),14,y+5);
    y=tbl({...st,startY:y+8,head:[['Data','Hora','Região','Via','Dose','Na seringa','Concentração / frasco','Peso','Reação','Obs.']],
-    body:l.slice().reverse().map(x=>[x.data,x.hora,x.reg+(x.est?' (estimada)':''),x.via,fmtN(x.dose,3)+' '+x.doseU,x.esc?x.esc+' (seringa '+x.ser.split(' · ')[0]+')':'',x.vial&&x.dil?fmtN(x.vial,3)+' mg + '+fmtN(x.dil,3)+' mL':x.conc,x.peso?fmtN(x.peso,1)+' kg':'',x.reac,x.obs].map(lat)),
+    body:l.slice().reverse().map(x=>[x.data,x.hora,x.reg+(x.est?' (estimada)':''),x.via,fmtN(x.dose,3)+' '+x.doseU,x.esc?x.esc+(x.ser===SY.pronta.n?' (já vem pronta)':' (seringa '+x.ser.split(' · ')[0]+')'):'',x.vial&&x.dil?fmtN(x.vial,3)+' mg + '+fmtN(x.dil,3)+' mL':x.conc,x.peso?fmtN(x.peso,1)+' kg':'',x.reac,x.obs].map(lat)),
     columnStyles:{2:{cellWidth:30},8:{cellWidth:22},9:{cellWidth:24}}})+10;
   }
   const w=W();
