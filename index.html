@@ -210,7 +210,7 @@ body.escolha>:not(#telaPerfis):not(#toast):not(script){display:none!important}
 output{display:flex;align-items:center;min-height:44px;font-size:20px;font-weight:800}
 #toast{position:fixed;left:50%;bottom:calc(16px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:12px;display:none;gap:12px;align-items:center;z-index:9;max-width:calc(100% - 32px)}
 #toast.on{display:flex}
-#toast button{background:var(--bg);color:var(--ink);min-height:36px}
+#toast{width:max-content}#toast button{flex:none;background:var(--bg);color:var(--ink);min-height:36px}
 .empty{padding:20px;border:1.5px dashed var(--line);border-radius:14px}
 details summary{cursor:pointer;font-weight:700;min-height:44px;display:flex;align-items:center}
 .brand{font-weight:800;font-size:22px;letter-spacing:-.01em}.brand span{color:var(--red)}
@@ -880,15 +880,21 @@ function folga(m){
  const h=horasDe(m).map(x=>atHM(0,x));if(h.length<2)return 12*HOUR;
  let g=DAY;h.forEach((t,i)=>{const n=i<h.length-1?h[i+1]:h[0]+DAY;g=Math.min(g,n-t)});return Math.max(g/2,HOUR);
 }
+/* Pausa: m.pausas=[{de,ate}]; ate vazio = pausado agora. Pausado não tem próxima dose, aviso nem lembrete. */
+const pausa=m=>{const p=(m.pausas||[]).at(-1);return p&&!p.ate?p:null};
+const retomada=m=>((m.pausas||[]).at(-1)||{}).ate||0;
+const emPausa=(m,t)=>(m.pausas||[]).some(p=>t>=p.de&&(!p.ate||t<p.ate));
 function nextFor(m){
- const l=lastOf(m.id);
+ const l=lastOf(m.id),rt=retomada(m);
+ if(pausa(m))return{ts:null,last:l};
  if(m.prox&&(!l||m.prox>l.ts))return{ts:m.prox,manual:true,last:l};
  if(FQ(m)==='int'){
   const iv=ivOf(m);if(!l||!(iv>0))return{ts:null,last:l};
   let ts=l.ts+iv;if(m.intU==='d'&&okHM(m.hora))ts=atHM(ts,m.hora);
-  return{ts,last:l};
+  // data que venceu durante a pausa não vira dose atrasada: espera um novo registro ou horário marcado
+  return{ts:ts<rt?null:ts,last:l};
  }
- const from=l?l.ts+folga(m):Date.now()-6*HOUR;
+ const from=Math.max(l?l.ts+folga(m):Date.now()-6*HOUR,rt);
  return{ts:slots(m,from,from+800*DAY,1)[0]||null,last:l};
 }
 const DSEM=['dom','seg','ter','qua','qui','sex','sáb'];
@@ -1207,7 +1213,7 @@ $('fReg').addEventListener('submit',e=>{
  ui.region=null;poeData('fWhen');
  doseUI();
  const n=nextFor(m);
- toast('Aplicação salva.'+(n.ts?' Próxima: '+fmt(n.ts)+'.':''));
+ toast('Aplicação salva.'+(n.ts?' Próxima: '+fmt(n.ts)+'.':pausa(m)?' '+m.nome+' continua pausado.':''));
  $('mapInfo').textContent='Registrado. A sugestão do mapa já considera esta aplicação.';
 });
 
@@ -1302,8 +1308,20 @@ $('mForm').addEventListener('submit',async e=>{
  if(!$('fMed').value||$('fMed').value===m.id){setTimeout(()=>{$('fMed').value=m.id;fillFromMed()},0)}
  toast((old?'Medicamento atualizado: ':'Medicamento salvo: ')+nome+'.');
 });
+function pausar(m){
+ const agora=Date.now(),l=(m.pausas||[]).slice(),desfaz=()=>{const a=S.meds.find(x=>x.id===m.id);if(a)put('meds',{...a,pausas:m.pausas||[],prox:m.prox??null})};
+ if(pausa(m)){
+  l[l.length-1]={...l.at(-1),ate:agora};
+  const n={...m,pausas:l,prox:m.prox>agora?m.prox:null};put('meds',n);const t=nextFor(n).ts;
+  toast(m.nome+' retomado. '+(t?'Próxima: '+fmt(t)+'.':'Registre uma aplicação ou marque o horário na Agenda.'),desfaz);
+ }else{
+  l.push({de:agora,ate:null});if(ui.quick===m.id)ui.quick=null;put('meds',{...m,pausas:l});
+  toast(m.nome+' pausado. O histórico continua guardado.',desfaz);
+ }
+}
 $('medList').addEventListener('click',async e=>{
  const b=e.target.closest('button');if(!b)return;const m=S.meds.find(x=>x.id===b.dataset.id);if(!m)return;
+ if(b.dataset.a==='pausa')pausar(m);
  if(b.dataset.a==='edit'){medForm(m);$('mForm').scrollIntoView({behavior:'smooth'})}
  if(b.dataset.a==='hist'){medForm(m);$('mHistFs').open=true;$('mHistFs').scrollIntoView({behavior:'smooth',block:'center'});setTimeout(()=>$('mDesde').focus({preventScroll:true}),400)}
  if(b.dataset.a==='del'){const o=await del('meds',m.id);if(o)toast('Medicamento removido. O histórico continua.',()=>put('meds',o))}
@@ -1357,7 +1375,7 @@ const ICAL={s:svgI('<path d="M18 2l4 4M20 4l-4 4M13 5l6 6M17 9l-8.5 8.5H5.5v-3L1
 /* Doses previstas de um medicamento até uma data. st: p = prevista (hoje ou depois), x = dia passado sem registro.
    Passado: usa a frequência atual entre a primeira e a última aplicação; uma dose atrasada, feita antes da seguinte, conta como feita. */
 function previstas(m,ate){
- const out=[],hoje=dia0(Date.now()),add=t=>{if(t<=ate)out.push({t,st:t<hoje?'x':'p'})};
+ const out=[],hoje=dia0(Date.now()),add=t=>{if(t<=ate&&!emPausa(m,t))out.push({t,st:t<hoje?'x':'p'})};
  const es=S.entries.filter(e=>e.medId===m.id).map(e=>e.ts).sort((a,b)=>a-b),n=nextFor(m),iv=ivOf(m),F=folga(m);
  if(es.length>1){
   if(FQ(m)==='int'){if(iv>0)for(let i=0;i<es.length-1;i++)for(let t=es[i]+iv,k=0;t+iv/2<es[i+1]&&k<3000;t+=iv,k++)if(t<hoje)add(t)}
@@ -1456,6 +1474,7 @@ $('agList').addEventListener('click',e=>{
  if(b.dataset.a==='set'){const v=$('nx-'+m.id).value;const ts=v?new Date(v).getTime():NaN;if(!isFinite(ts)){toast('Escolha data e hora.');return}put('meds',{...m,prox:ts});toast('Próxima aplicação marcada para '+fmt(ts)+'.')}
  if(b.dataset.a==='auto'){put('meds',{...m,prox:null})}
  if(b.dataset.a==='go')goReg(m.id);
+ if(b.dataset.a==='pausa')pausar(m);
 });
 function goReg(id){$('fMed').value=id;fillFromMed();go('registrar')}
 $('alertGo').addEventListener('click',()=>goReg($('alertGo').dataset.id));
@@ -1872,8 +1891,9 @@ function doseHoje(m){
  const h0=new Date();h0.setHours(0,0,0,0);const a=h0.getTime(),b=a+DAY;
  const feitas=S.entries.filter(x=>x.medId===m.id&&!x.est&&x.ts>=a&&x.ts<b).sort((x,y)=>x.ts-y.ts);
  let prev=[];
- if(FQ(m)==='int'){const n=nextFor(m);if(n.ts&&n.ts>=a&&n.ts<b)prev=[n.ts];}
- else prev=slots(m,a,b-1,8);
+ if(pausa(m)){}
+ else if(FQ(m)==='int'){const n=nextFor(m);if(n.ts&&n.ts>=a&&n.ts<b)prev=[n.ts];}
+ else prev=slots(m,a,b-1,8).filter(t=>!emPausa(m,t));
  return{prev,feitas,falta:Math.max(0,prev.length-feitas.length)};
 }
 function renderHoje(){
@@ -1951,7 +1971,7 @@ function render(){
  $('who').textContent=pf.nome+(resumo(pf)?' · '+resumo(pf):'');
  // select de medicamentos
  const sel=$('fMed'),cur=sel.value;
- sel.innerHTML=M().map(m=>'<option value="'+esc(m.id)+'">'+esc(m.nome)+'</option>').join('');
+ sel.innerHTML=M().sort((a,b)=>!!pausa(a)-!!pausa(b)).map(m=>'<option value="'+esc(m.id)+'">'+esc(m.nome)+(pausa(m)?' (pausado)':'')+'</option>').join('');
  if(M().some(m=>m.id===cur))sel.value=cur;
  const hasMed=M().length>0;$('noMed').hidden=hasMed;sel.disabled=!hasMed;
  if(hasMed&&!cur&&!$('fConc').value)setTimeout(fillFromMed,0);
@@ -1963,18 +1983,19 @@ function render(){
  const sched=M().map(m=>({m,n:nextFor(m)})).filter(x=>x.n.ts).sort((a,b)=>a.n.ts-b.n.ts);
  const first=sched[0];
  if(!hasMed){$('hTitle').textContent='Próxima aplicação';$('hWhen').textContent='Cadastre um medicamento';$('hSub').textContent='Depois disso o app calcula o horário e sugere a região.'}
- else if(!first){$('hTitle').textContent=M()[0].nome;$('hWhen').textContent='Sem horário ainda';$('hSub').textContent='Registre a primeira aplicação ou marque um horário na agenda.'}
+ else if(M().every(pausa)){$('hTitle').textContent='Próxima aplicação';$('hWhen').textContent='Tudo pausado';$('hSub').textContent='Para voltar a ter horários, toque em Retomar na tela Medicamentos.'}
+ else if(!first){$('hTitle').textContent=M().find(m=>!pausa(m)).nome;$('hWhen').textContent='Sem horário ainda';$('hSub').textContent='Registre a primeira aplicação ou marque um horário na agenda.'}
  else{
   const d=first.n.ts-now;
   $('hTitle').textContent='Próxima: '+first.m.nome;
   $('hWhen').textContent=d<0?'Atrasada há '+dur(d):'Em '+dur(d);
   $('hSub').textContent=fmt(first.n.ts)+(first.n.manual?' · horário marcado':' · pela frequência')+(first.n.last?' · última: '+fmt(first.n.last.ts):'');
  }
- const sm=first?first.m:curMed();const sv=sm?sm.via:curVia();const s2=sm?suggest(sv):sg;
+ const sm=first?first.m:hasMed&&M().every(pausa)?null:curMed();const sv=sm?sm.via:curVia();const s2=sm?suggest(sv):hasMed?null:sg;
  $('hSug').innerHTML=s2?'<span class="pill">Região sugerida · '+VIA[sv].toLowerCase()+'</span><b>'+esc(s2.n)+'</b>':'';
  // alerta
  const due=sched.find(x=>x.n.ts-now<=15*6e4);
- const baixo=M().map(m=>({m,s:estoque(m)})).find(x=>x.s&&x.s.baixo);
+ const baixo=M().filter(m=>!pausa(m)).map(m=>({m,s:estoque(m)})).find(x=>x.s&&x.s.baixo);
  $('alert').classList.toggle('on',!!(due||baixo));
  if(due){$('alertTxt').textContent=(due.n.ts<=now?'Hora da aplicação de ':'Daqui a pouco: ')+due.m.nome+' ('+fmt(due.n.ts)+')';$('alertGo').dataset.id=due.m.id;$('alertGo').hidden=false}
  else if(baixo){$('alertTxt').textContent='Estoque de '+baixo.m.nome+' acabando: resta(m) ~'+baixo.s.apps+' aplicação(ões)'+(baixo.s.ate?', até '+fmtD(baixo.s.ate):'')+'.';$('alertGo').hidden=true}
@@ -1984,12 +2005,13 @@ function render(){
  renderCal();
  if(!(document.activeElement&&document.activeElement.matches('#agList input')))
  $('agList').innerHTML=hasMed?M().map(m=>{
-  const n=nextFor(m),d=n.ts?n.ts-now:null;
+  const n=nextFor(m),d=n.ts?n.ts-now:null,pz=pausa(m);
+  if(pz)return '<div class="ag"><b style="font-size:18px">'+esc(m.nome)+'</b><div class="big">Pausado</div><div class="small">Desde '+dataBR(pz.de)+(n.last?' · última '+esc(fmt(n.last.ts)):'')+'</div><button type="button" class="pri" style="justify-self:start" data-a="pausa" data-id="'+esc(m.id)+'">Retomar</button></div>';
   return '<div class="ag"><div style="display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap"><b style="font-size:18px">'+esc(m.nome)+'</b><span class="tag">'+VIA[m.via]+(freqTxt(m)?' · '+freqTxt(m):'')+'</span></div>'+
   '<div class="big'+(d!=null&&d<0?' due':'')+'">'+(n.ts?(d<0?'Atrasada '+dur(d):'Em '+dur(d)):'Sem horário')+'</div>'+
   '<div class="small">'+(n.ts?esc(fmt(n.ts))+(n.manual?' (marcado à mão)':' (pela frequência)'):'Registre uma aplicação ou marque o horário')+(n.last?' · última '+esc(fmt(n.last.ts))+' em '+esc((RB[n.last.regiao]||{}).n||n.last.regiao):'')+'</div>'+
   '<div class="row" style="align-items:end"><label>Marcar horário<input type="datetime-local" id="nx-'+esc(m.id)+'" value="'+(n.ts?toLocalInput(n.ts):'')+'"></label>'+
-  '<div style="display:flex;gap:8px;flex-wrap:wrap"><button type="button" class="ghost" data-a="set" data-id="'+esc(m.id)+'">Marcar</button>'+(m.prox?'<button type="button" class="ghost" data-a="auto" data-id="'+esc(m.id)+'">Voltar ao intervalo</button>':'')+'<button type="button" class="pri" data-a="go" data-id="'+esc(m.id)+'">Registrar</button></div></div></div>';
+  '<div style="display:flex;gap:8px;flex-wrap:wrap"><button type="button" class="ghost" data-a="set" data-id="'+esc(m.id)+'">Marcar</button>'+(m.prox?'<button type="button" class="ghost" data-a="auto" data-id="'+esc(m.id)+'">Voltar ao intervalo</button>':'')+'<button type="button" class="ghost" data-a="pausa" data-id="'+esc(m.id)+'">Pausar</button><button type="button" class="pri" data-a="go" data-id="'+esc(m.id)+'">Registrar</button></div></div></div>';
  }).join(''):'<div class="empty">A agenda aparece depois que você cadastra um medicamento com o intervalo entre doses.</div>';
  // histórico
  const es=E().sort((a,b)=>b.ts-a.ts),G=new Map();
@@ -2005,7 +2027,7 @@ function render(){
  }).join(''):'<div class="empty">Nenhuma aplicação registrada ainda.</div>';
  $('more').hidden=true;
  // lista de remédios
- $('medList').innerHTML=hasMed?M().map(m=>'<div class="item"><div><b>'+esc(m.nome)+'</b>'+(m.marca?' <span class="small mute">'+esc(m.marca)+'</span>':'')+'<br><span class="small">'+VIA[m.via]+(vemTxt(m)?' · '+vemTxt(m):'')+(m.conc?' · '+fmtN(m.conc,3)+' '+UN[m.concU]+'/mL':'')+(m.dose?' · dose '+fmtN(m.dose)+' '+UN[m.doseU]:'')+(SY[serId(m.ser)].pronta?'':' · seringa '+SY[serId(m.ser)].n)+(freqTxt(m)?'<br>'+esc(freqTxt(m)):'')+(estTxt(m)?'<br><b'+(estoque(m)&&estoque(m).baixo?' class="warn"':'')+'>'+esc(estTxt(m))+'</b>':'')+'</span></div><div class="btns"><button type="button" class="ghost" data-a="hist" data-id="'+esc(m.id)+'">Histórico antigo</button> <button type="button" class="ghost" data-a="edit" data-id="'+esc(m.id)+'">Editar</button> <button type="button" class="del" data-a="del" data-id="'+esc(m.id)+'">Remover</button></div></div>').join(''):'<div class="empty">Cadastre o primeiro medicamento no formulário ao lado.</div>';
+ $('medList').innerHTML=hasMed?M().map(m=>'<div class="item"><div><b>'+esc(m.nome)+'</b>'+(m.marca?' <span class="small mute">'+esc(m.marca)+'</span>':'')+(pausa(m)?' <span class="tag" style="background:var(--ink);color:var(--bg)">Pausado desde '+dataBR(pausa(m).de)+'</span>':'')+'<br><span class="small">'+VIA[m.via]+(vemTxt(m)?' · '+vemTxt(m):'')+(m.conc?' · '+fmtN(m.conc,3)+' '+UN[m.concU]+'/mL':'')+(m.dose?' · dose '+fmtN(m.dose)+' '+UN[m.doseU]:'')+(SY[serId(m.ser)].pronta?'':' · seringa '+SY[serId(m.ser)].n)+(freqTxt(m)?'<br>'+esc(freqTxt(m)):'')+(estTxt(m)?'<br><b'+(estoque(m)&&estoque(m).baixo?' class="warn"':'')+'>'+esc(estTxt(m))+'</b>':'')+'</span></div><div class="btns"><button type="button" class="'+(pausa(m)?'pri':'ghost')+'" data-a="pausa" data-id="'+esc(m.id)+'">'+(pausa(m)?'Retomar':'Pausar')+'</button> <button type="button" class="ghost" data-a="hist" data-id="'+esc(m.id)+'">Histórico antigo</button> <button type="button" class="ghost" data-a="edit" data-id="'+esc(m.id)+'">Editar</button> <button type="button" class="del" data-a="del" data-id="'+esc(m.id)+'">Remover</button></div></div>').join(''):'<div class="empty">Cadastre o primeiro medicamento no formulário ao lado.</div>';
  if(document.activeElement!==$('cfgDias'))$('cfgDias').value=S.cfg.minDias??7;
  if(document.activeElement!==$('cfgReac'))$('cfgReac').value=reacDias();
  renderCalc();
@@ -2077,7 +2099,7 @@ $('pdfBtn').addEventListener('click',async()=>{
    if(y>250){doc.addPage();y=18}
    doc.setFont('helvetica','bold');doc.setFontSize(13);doc.text(lat(med),14,y);
    doc.setFont('helvetica','normal');doc.setFontSize(9);
-   const sub=[l.length+' aplicação(ões)'+(l.some(x=>x.est)?' ('+l.filter(x=>x.est).length+' estimada(s))':''),'de '+l[0].data+' a '+l[l.length-1].data,m&&freqTxt(m)?'frequência: '+freqTxt(m):'',m?estTxt(m):''].filter(Boolean).join(' · ');
+   const sub=[l.length+' aplicação(ões)'+(l.some(x=>x.est)?' ('+l.filter(x=>x.est).length+' estimada(s))':''),'de '+l[0].data+' a '+l[l.length-1].data,m&&freqTxt(m)?'frequência: '+freqTxt(m):'',m&&pausa(m)?'pausado desde '+dataBR(pausa(m).de):'',m?estTxt(m):''].filter(Boolean).join(' · ');
    doc.text(lat(sub),14,y+5);
    y=tbl({...st,startY:y+8,head:[['Data','Hora','Região','Via','Dose','Na seringa','Concentração / frasco','Peso','Reação','Obs.']],
     body:l.slice().reverse().map(x=>[x.data,x.hora,x.reg+(x.est?' (estimada)':''),x.via,fmtN(x.dose,3)+' '+x.doseU,x.esc?x.esc+(x.ser===SY.pronta.n?' (já vem pronta)':' (seringa '+x.ser.split(' · ')[0]+')'):'',x.vial&&x.dil?fmtN(x.vial,3)+' mg + '+fmtN(x.dil,3)+' mL':x.conc,x.peso?fmtN(x.peso,1)+' kg':'',x.reac,x.obs].map(lat)),
