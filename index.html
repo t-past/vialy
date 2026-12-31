@@ -259,6 +259,7 @@ legend{font-weight:800;padding:0 6px}
 .dl:has([data-u]:nth-child(3)){grid-template-columns:minmax(0,1fr) minmax(0,1.35fr)}.dl:has([data-u]:nth-child(3)) .uni button{flex:1 1 auto}
 .medTx{margin:-12px 0 0;font-size:14px;color:var(--mute)}
 .lk{min-height:44px;padding:4px 6px;background:transparent;text-decoration:underline;text-underline-offset:3px;font-size:inherit}
+#fSave{min-height:52px;margin-top:6px}
 /* Cadastro de medicamento em blocos */
 .mf{gap:16px}.mf .cx,.mf fieldset{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:18px 16px;display:grid;gap:18px;margin:0}
 .mf legend{float:left;width:100%;padding:0;font-size:17px}
@@ -421,11 +422,7 @@ legend{font-weight:800;padding:0 6px}
      <label style="margin-top:8px">Ou escolha na lista<select id="fRegSel"></select></label></div>
     <div class="row">
      <label>Seringa<select id="fSer"><option value="50">50 UI (0,5 mL)</option><option value="100">100 UI (1 mL)</option><option value="3ml">3 mL</option><option value="5ml">5 mL</option><option value="pronta">Nenhuma, já vem pronta</option></select></label>
-     <label>Peso do dia (kg)<input id="fPeso" type="number" inputmode="decimal" min="0" step="0.1" placeholder="opcional"></label>
     </div>
-    <label>Observação<input id="fObs" type="text" maxlength="200" placeholder="opcional"></label>
-    <button class="pri" type="submit" id="fSave">Salvar aplicação</button>
-    <p class="small mute" style="margin:-8px 0 0">Apareceu alguma reação depois? <button type="button" class="lk" data-go="reacoes">Anotar em Reações</button></p>
    </form>
   </div>
   <div class="calc" id="calc" aria-live="polite">
@@ -433,6 +430,8 @@ legend{font-weight:800;padding:0 6px}
    <div id="cOut" class="mute">Informe dose e concentração.</div>
    <div class="syrBox" id="syr"></div>
    <p class="small mute" id="syrTxt" style="margin:0">Fotos das suas seringas. A faixa coral vai até onde puxar e a barra escura é o êmbolo. Nas de 50 e 100 UI (escala U‑100) 1 UI = 0,01 mL, e na de 100 UI cada traço vale 2 UI. A de 3 mL tem traços de 0,1 mL e a de 5 mL, de 0,2 mL. A marcação na foto é aproximada: leia sempre a escala da seringa.</p>
+   <button class="pri" type="submit" form="fReg" id="fSave">Salvar aplicação</button>
+   <p class="small mute" style="margin:0">Apareceu alguma reação depois? <button type="button" class="lk" data-go="reacoes">Anotar em Reações</button></p>
   </div>
  </div>
 </section>
@@ -541,7 +540,7 @@ legend{font-weight:800;padding:0 6px}
 <section class="band pg" id="peso">
  <div class="wrap">
   <h2>Histórico de peso</h2>
-  <p class="mute" style="max-width:70ch">Junta o peso do cadastro, o peso do dia informado em cada aplicação e as pesagens avulsas registradas aqui.</p>
+  <p class="mute" style="max-width:70ch">Junta o peso do cadastro, as pesagens registradas aqui e os pesos que você já tinha informado nas aplicações.</p>
   <div class="tiles" id="wTiles"></div>
   <div class="box" id="wMetaBox" style="margin-bottom:16px">
    <form id="wMetaF" autocomplete="off" style="gap:12px">
@@ -1202,11 +1201,10 @@ $('fReg').addEventListener('submit',e=>{
  const po=fPo();if(po&&!(po.vial>0&&po.dil>0)){toast('Escolha o conteúdo do frasco e o diluente.');return}
  const ts=lerData('fWhen');
  if(!isFinite(ts)){toast('Data inválida.');return}
- const o=novaAplic(m,{ts,via:curVia(),regiao:ui.region,dose,doseU:$('fUnit').value,conc:num($('fConc').value),concU:$('fConcU').value,ser:$('fSer').value,po,obs:$('fObs').value.trim()});
- const kg=num($('fPeso').value);if(kg>0&&kg<700)o.peso=Math.round(kg*10)/10;else if($('fPeso').value!==''){toast('Peso inválido.');$('fPeso').focus();return}
- put('entries',o);if(o.peso)syncPeso();
+ const o=novaAplic(m,{ts,via:curVia(),regiao:ui.region,dose,doseU:$('fUnit').value,conc:num($('fConc').value),concU:$('fConcU').value,ser:$('fSer').value,po});
+ put('entries',o);
  if(m.prox&&m.prox<=ts+HOUR){m.prox=null;put('meds',m)}
- ui.region=null;poeData('fWhen');$('fObs').value='';$('fPeso').value='';
+ ui.region=null;poeData('fWhen');
  doseUI();
  const n=nextFor(m);
  toast('Aplicação salva.'+(n.ts?' Próxima: '+fmt(n.ts)+'.':''));
@@ -1503,7 +1501,7 @@ $('pGen').addEventListener('change',()=>{$('pFotoL').hidden=$('pGen').value!=='o
 $('pCancel').addEventListener('click',()=>perfilForm(null));
 function entrar(id){
  ui.perfil=id;LS.set('ap.perfilAtual',id);ui.region=null;ui.histN=20;ui.calMed='';ui.calMes=ui.calDia=null;ui.wPer='';ui.pkMed='';ui.pkPer='30';
- $('fMed').value='';$('fConc').value='';$('fDose').value='';$('fObs').value='';poeData('fWhen');$('fPeso').value='';medForm(null);rxAbre('');
+ $('fMed').value='';$('fConc').value='';$('fDose').value='';poeData('fWhen');medForm(null);rxAbre('');
  ui.tab='inicio';ui.stack=[];ui.pos={};render();showTab();window.scrollTo(0,0);
 }
 $('pForm').addEventListener('submit',e=>{
@@ -1670,9 +1668,9 @@ function renderPeso(){
  renderMeta();
  const w=W(),f=w[0],l=w[w.length-1];
  renderFaixa(w);
- $('fPeso').placeholder=l?'último: '+fmtN(l.kg,1):'opcional';
+
  if(!w.length){
-  $('wTiles').innerHTML='<div class="empty" style="grid-column:1/-1">Nenhuma pesagem ainda. Informe o peso no cadastro do usuário, no registro da aplicação ou no formulário abaixo.</div>';
+  $('wTiles').innerHTML='<div class="empty" style="grid-column:1/-1">Nenhuma pesagem ainda. Informe o peso no cadastro do usuário ou no formulário abaixo.</div>';
  }else{
   const d=l.kg-f.kg,pct=f.kg?d/f.kg*100:0;
   const t30=w.filter(x=>x.ts>=l.ts-30*DAY)[0];
